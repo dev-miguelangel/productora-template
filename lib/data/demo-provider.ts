@@ -13,6 +13,7 @@ import type {
   SiteSettings,
   SiteSettingsInput,
 } from "@/types";
+import { DEMO_CHANGE_EVENT } from "./events";
 import type { DataProvider } from "./types";
 import { normalizeMessage, normalizeProject, normalizeSettings } from "./validation";
 
@@ -26,7 +27,6 @@ export interface DemoState {
   views: ProjectViews;
 }
 
-export const DEMO_CHANGE_EVENT = "productora:demo-change";
 
 function seedState(): DemoState {
   return structuredClone({

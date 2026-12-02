@@ -24,3 +24,10 @@ export function getDataProvider(): Promise<DataProvider> {
   })();
   return provider;
 }
+
+/** Vuelve al contenido de ejemplo (solo modo prototipo). */
+export async function resetDemoData(): Promise<void> {
+  if (appMode !== "demo") return;
+  const { DemoProvider } = await import("./demo-provider");
+  new DemoProvider().reset();
+}

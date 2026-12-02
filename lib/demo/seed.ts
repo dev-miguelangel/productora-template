@@ -85,7 +85,7 @@ export const seedSettings: SiteSettings = {
   siteName: "NN-producciones",
   tagline: "Historias que se ven, se sienten y se recuerdan.",
   logoUrl: "",
-  accentColor: "#e11d48",
+  accentColor: "#f0a23b",
   theme: "dark",
   about:
     "Somos una productora audiovisual dedicada a comerciales, videoclips, documentales y contenido corporativo. Acompañamos cada proyecto desde la idea hasta la entrega final.",
