@@ -1,9 +1,7 @@
-import { ButtonLink } from "@/components/ui/button";
+import { Landing } from "@/components/public/landing";
+import { getPublicContent } from "@/lib/server/content";
 
-export default function Home() {
-  return (
-    <main className="grid min-h-dvh place-items-center px-4">
-      <ButtonLink href="/admin">Ir al panel</ButtonLink>
-    </main>
-  );
+export default async function Home() {
+  const { projects } = await getPublicContent();
+  return <Landing initialProjects={projects} />;
 }
