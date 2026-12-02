@@ -7,6 +7,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+// El panel espera a confirmar la sesión en el navegador antes de mostrarse:
+// no es una navegación instantánea y no se valida como tal.
+export const instant = false;
+
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (
     <AuthProvider>

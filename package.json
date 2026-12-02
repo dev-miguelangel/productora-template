@@ -3,13 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "sync:rules": "node scripts/sync-rules.mjs",
+    "predev": "node scripts/sync-rules.mjs",
+    "prebuild": "node scripts/sync-rules.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run lib",
-    "test:rules": "npx -y firebase-tools@latest emulators:exec --only firestore --project demo-productora \"vitest run tests/rules\""
+    "test:rules": "npx -y firebase-tools@latest emulators:exec --only firestore --project demo-productora \"vitest run tests/rules\"",
+    "emulators": "npx -y firebase-tools@latest emulators:start --only firestore,auth --project demo-productora"
   },
   "dependencies": {
     "firebase": "^13.4.0",
