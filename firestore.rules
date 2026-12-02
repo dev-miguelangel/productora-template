@@ -1,0 +1,253 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: projects            Document ID: auto
+//   - title: string (req, 1..120)
+//   - client: string (req, 0..120)
+//   - category: string (req, 1..40)
+//   - youtubeUrl: string (req, http(s) URL, 1..500)
+//   - youtubeId: string (req, exactly 11 chars [A-Za-z0-9_-])
+//   - thumbnailUrl: string (req, http(s) URL, 1..500)
+//   - year: int (req, 1900..2100)
+//   - featured: bool (req)
+//   - order: int (req, 0..100000)
+//   - createdAt: timestamp (req, = request.time on create, immutable)
+//   - updatedAt: timestamp (req, = request.time on every write)
+//   Público: lectura. Admin: escritura.
+//
+// Collection: projectStats        Document ID: = id del proyecto
+//   - views: int (req, >= 1) — contador de reproducciones.
+//   Separado de `projects` para que el público solo pueda tocar el contador.
+//   Público: crear con 1 o sumar exactamente +1. Admin: leer y borrar.
+//
+// Document: settings/site
+//   - siteName: string (1..80)          - tagline: string (0..160)
+//   - logoUrl: string ("" o URL, ..500)  - accentColor: string (#rrggbb)
+//   - theme: 'dark' | 'light'           - about: string (0..3000)
+//   - email: string ("" o email, ..200)  - phone: string (0..40)
+//   - location: string (0..120)         - categories: list (1..20)
+//   - socials: map {instagram, youtube, vimeo, tiktok, linkedin, whatsapp}
+//              cada valor "" o URL (..500)
+//   - showreelProjectId: string (0..40)
+//   - updatedAt: timestamp (= request.time)
+//   Público: lectura. Admin: escritura.
+//
+// Document: settings/admins
+//   - uids: list<string> (1..10) — UIDs de Firebase Auth con acceso al admin
+//   - createdAt: timestamp (= request.time on create, immutable)
+//   Bootstrap: cualquier usuario autenticado puede CREARLO una sola vez
+//   (si no existe) y solo con su propio UID. Luego solo admins lo editan.
+//
+// Collection: messages            Document ID: auto
+//   - name: string (1..100)        - email: string (email, ..200)
+//   - projectType: string (1..60)  - message: string (1..5000)
+//   - read: bool (false on create)
+//   - createdAt: timestamp (= request.time on create, immutable)
+//   Público: solo crear. Admin: leer, marcar leído, borrar.
+//   Contiene PII (email): nunca legible por el público.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =============================================================
+    // Helper Functions
+    // =============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function adminsPath() {
+      return /databases/$(database)/documents/settings/admins;
+    }
+
+    // El rol vive en un documento que solo un admin puede modificar,
+    // nunca en datos que el propio usuario controle.
+    function isAdmin() {
+      return isAuthenticated()
+        && exists(adminsPath())
+        && request.auth.uid in get(adminsPath()).data.uids;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function hasExactly(fields) {
+      return incoming().keys().hasAll(fields) && incoming().keys().hasOnly(fields);
+    }
+
+    function isStr(value, minLen, maxLen) {
+      return value is string && value.size() >= minLen && value.size() <= maxLen;
+    }
+
+    function isUrl(value) {
+      return isStr(value, 1, 500) && value.matches('^https?://.+');
+    }
+
+    function isOptionalUrl(value) {
+      return value == '' || isUrl(value);
+    }
+
+    function isEmail(value) {
+      return isStr(value, 3, 200)
+        && value.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+[.][a-zA-Z]{2,}$');
+    }
+
+    function isIntBetween(value, minVal, maxVal) {
+      return value is int && value >= minVal && value <= maxVal;
+    }
+
+    function fieldUnchanged(field) {
+      return incoming()[field] == resource.data[field];
+    }
+
+    function onlyChanged(fields) {
+      return incoming().diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    // =============================================================
+    // Domain Validators (usados en create Y update)
+    // =============================================================
+
+    function isValidProject(d) {
+      return hasExactly(['title', 'client', 'category', 'youtubeUrl', 'youtubeId',
+                         'thumbnailUrl', 'year', 'featured', 'order',
+                         'createdAt', 'updatedAt'])
+        && isStr(d.title, 1, 120)
+        && isStr(d.client, 0, 120)
+        && isStr(d.category, 1, 40)
+        && isUrl(d.youtubeUrl)
+        && d.youtubeId is string && d.youtubeId.matches('^[A-Za-z0-9_-]{11}$')
+        && isUrl(d.thumbnailUrl)
+        && isIntBetween(d.year, 1900, 2100)
+        && d.featured is bool
+        && isIntBetween(d.order, 0, 100000)
+        && d.createdAt is timestamp
+        && d.updatedAt == request.time;
+    }
+
+    function isValidSocials(s) {
+      return s is map
+        && s.keys().hasOnly(['instagram', 'youtube', 'vimeo', 'tiktok', 'linkedin', 'whatsapp'])
+        && isOptionalUrl(s.get('instagram', ''))
+        && isOptionalUrl(s.get('youtube', ''))
+        && isOptionalUrl(s.get('vimeo', ''))
+        && isOptionalUrl(s.get('tiktok', ''))
+        && isOptionalUrl(s.get('linkedin', ''))
+        && isOptionalUrl(s.get('whatsapp', ''));
+    }
+
+    // Las reglas no pueden iterar listas: el contenido de `categories` se valida
+    // en la app (lib/data/validation.ts) y solo un admin puede escribirla.
+    function isValidSettings(d) {
+      return hasExactly(['siteName', 'tagline', 'logoUrl', 'accentColor', 'theme',
+                         'about', 'email', 'phone', 'location', 'categories',
+                         'socials', 'showreelProjectId', 'updatedAt'])
+        && isStr(d.siteName, 1, 80)
+        && isStr(d.tagline, 0, 160)
+        && isOptionalUrl(d.logoUrl)
+        && d.accentColor is string && d.accentColor.matches('^#[0-9a-fA-F]{6}$')
+        && d.theme in ['dark', 'light']
+        && isStr(d.about, 0, 3000)
+        && (d.email == '' || isEmail(d.email))
+        && isStr(d.phone, 0, 40)
+        && isStr(d.location, 0, 120)
+        && d.categories is list && d.categories.size() >= 1 && d.categories.size() <= 20
+        && isValidSocials(d.socials)
+        && isStr(d.showreelProjectId, 0, 40)
+        && d.updatedAt == request.time;
+    }
+
+    function isValidAdmins(d) {
+      return hasExactly(['uids', 'createdAt'])
+        && d.uids is list && d.uids.size() >= 1 && d.uids.size() <= 10
+        && d.createdAt is timestamp;
+    }
+
+    function isValidMessage(d) {
+      return hasExactly(['name', 'email', 'projectType', 'message', 'read', 'createdAt'])
+        && isStr(d.name, 1, 100)
+        && isEmail(d.email)
+        && isStr(d.projectType, 1, 60)
+        && isStr(d.message, 1, 5000)
+        && d.read is bool
+        && d.createdAt is timestamp;
+    }
+
+    // =============================================================
+    // projects
+    // =============================================================
+    match /projects/{projectId} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && isValidProject(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidProject(incoming())
+        && fieldUnchanged('createdAt');
+      allow delete: if isAdmin();
+    }
+
+    // =============================================================
+    // projectStats — contador público de reproducciones
+    // =============================================================
+    // Limitación conocida: sin login de visitantes no se puede impedir que
+    // alguien repita el +1. Es una métrica orientativa, no de facturación.
+    match /projectStats/{projectId} {
+      allow read: if isAdmin();
+      allow create: if hasExactly(['views'])
+        && incoming().views == 1
+        && exists(/databases/$(database)/documents/projects/$(projectId));
+      allow update: if hasExactly(['views'])
+        && onlyChanged(['views'])
+        && incoming().views == resource.data.views + 1;
+      allow delete: if isAdmin();
+    }
+
+    // =============================================================
+    // settings
+    // =============================================================
+    match /settings/site {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidSettings(incoming());
+      allow delete: if false;
+    }
+
+    match /settings/admins {
+      allow read: if isAdmin();
+      // Bootstrap: `create` solo se evalúa si el documento no existe.
+      allow create: if isAuthenticated()
+        && isValidAdmins(incoming())
+        && incoming().uids == [request.auth.uid]
+        && incoming().createdAt == request.time;
+      // Un admin no puede quitarse a sí mismo (evita quedar sin acceso).
+      allow update: if isAdmin()
+        && isValidAdmins(incoming())
+        && fieldUnchanged('createdAt')
+        && request.auth.uid in incoming().uids;
+      allow delete: if false;
+    }
+
+    // =============================================================
+    // messages — formulario de contacto
+    // =============================================================
+    match /messages/{messageId} {
+      allow read: if isAdmin();
+      allow create: if isValidMessage(incoming())
+        && incoming().read == false
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidMessage(incoming())
+        && onlyChanged(['read']);
+      allow delete: if isAdmin();
+    }
+
+    // Todo lo demás queda denegado por defecto.
+  }
+}
