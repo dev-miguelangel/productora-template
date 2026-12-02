@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Loader2, Pencil, Plus, Star, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Loader2, Pencil, Plus, Send, Star, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { refreshPublicContent } from "@/app/actions";
 import { Thumb } from "@/components/thumb";
@@ -12,6 +12,7 @@ import { friendlyError } from "@/lib/errors";
 import { useData } from "@/lib/hooks/use-data";
 import { isDemoMode } from "@/lib/mode";
 import type { Project } from "@/types";
+import { InstagramKit } from "./instagram-kit";
 import { ProjectForm } from "./project-form";
 
 const loadProjects = (p: DataProvider) => p.listProjects();
@@ -24,6 +25,7 @@ export function ProjectList() {
   const [editing, setEditing] = useState<Editing>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [sharing, setSharing] = useState<Project | null>(null);
 
   async function run(id: string, action: (p: DataProvider) => Promise<void>, done?: string) {
     setBusy(id);
@@ -153,6 +155,9 @@ export function ProjectList() {
                     disabled={index === projects.length - 1 || busy !== null} onClick={() => move(index, 1)}>
                     <ArrowDown />
                   </IconButton>
+                  <IconButton label={`Compartir ${project.title} en Instagram`} onClick={() => setSharing(project)}>
+                    <Send />
+                  </IconButton>
                   <IconButton label={`Editar ${project.title}`} onClick={() => setEditing({ project })}>
                     <Pencil />
                   </IconButton>
@@ -184,6 +189,15 @@ export function ProjectList() {
             }}
           />
         )}
+      </Dialog>
+
+      <Dialog
+        open={sharing !== null}
+        onClose={() => setSharing(null)}
+        title={sharing ? `Compartir en Instagram: ${sharing.title}` : "Compartir en Instagram"}
+        size="lg"
+      >
+        {sharing && <InstagramKit key={sharing.id} project={sharing} />}
       </Dialog>
     </div>
   );

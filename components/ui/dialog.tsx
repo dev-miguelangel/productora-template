@@ -9,10 +9,11 @@ interface DialogProps {
   title: string;
   children: ReactNode;
   className?: string;
+  size?: "md" | "lg";
 }
 
 /** Modal nativo (<dialog>): foco atrapado, Esc para cerrar y fondo inerte. */
-export function Dialog({ open, onClose, title, children, className = "" }: DialogProps) {
+export function Dialog({ open, onClose, title, children, className = "", size = "md" }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -30,7 +31,7 @@ export function Dialog({ open, onClose, title, children, className = "" }: Dialo
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className={`m-auto w-[min(42rem,calc(100%-2rem))] max-h-[calc(100dvh-2rem)] rounded-lg border border-line bg-canvas p-0 text-ink shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm ${className}`}
+      className={`m-auto ${size === "lg" ? "w-[min(56rem,calc(100%-2rem))]" : "w-[min(42rem,calc(100%-2rem))]"} max-h-[calc(100dvh-2rem)] rounded-lg border border-line bg-canvas p-0 text-ink shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm ${className}`}
     >
       {open && (
         <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
