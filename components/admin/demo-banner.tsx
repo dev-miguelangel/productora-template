@@ -19,7 +19,7 @@ export function DemoBanner() {
   return (
     <div className="border-b border-accent/40 bg-accent/10 px-4 py-3 text-sm sm:px-6">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <p className="min-w-0 flex-1">
+        <p className="min-w-0 basis-full sm:basis-auto sm:flex-1">
           <strong className="font-semibold">Modo prototipo.</strong>{" "}
           <span className="text-muted">
             Los cambios se guardan solo en este navegador. Habilita el proyecto para publicarlos

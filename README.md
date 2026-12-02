@@ -1,36 +1,137 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Template para productoras audiovisuales
 
-## Getting Started
+Sitio web con portafolio de videos y panel de administración, pensado para que
+cada productora lo despliegue en **su propia cuenta de Vercel y su propio
+Firebase**, sin costo (plan Hobby de Vercel + plan Spark de Firebase).
 
-First, run the development server:
+- **Landing pública:** portada en formato cine con showreel, portafolio filtrable
+  por categoría, reproductor de YouTube (`youtube-nocookie.com`), sección
+  Nosotros y formulario de contacto.
+- **Panel `/admin`:** proyectos (con portada automática desde YouTube),
+  configuración del sitio (nombre, tema claro u oscuro, color de acento, redes),
+  estadísticas, bandeja de mensajes y kit para publicar en Instagram (imagen en
+  Canvas + texto con hashtags).
+- **Asistente `/setup`:** pasa el sitio de prototipo a producción paso a paso.
+
+Stack: Next.js 16 (App Router, Cache Components) · React 19 · Tailwind CSS 4 ·
+Firebase 13 (Authentication + Cloud Firestore) · TypeScript.
+
+## Cómo funciona: prototipo y producción
+
+| | Prototipo | Producción |
+|---|---|---|
+| Cuándo | No existen las variables `NEXT_PUBLIC_FIREBASE_*` | Las variables existen |
+| Datos | Contenido de ejemplo + cambios guardados en el navegador | Cloud Firestore |
+| Panel | Abierto, con aviso y botón **Habilitar proyecto** | Login con email y contraseña |
+
+Toda la app pasa por una sola interfaz de datos (`lib/data/types.ts`) con dos
+implementaciones: `DemoProvider` (localStorage) y `FirebaseProvider` (Firestore).
+
+## Para una productora nueva
+
+1. Despliega este repositorio en Vercel sin variables de entorno. El sitio
+   arranca en modo prototipo.
+2. Entra a `/admin`, personaliza nombre, colores, textos y redes, y prueba el
+   portafolio.
+3. Pulsa **Habilitar proyecto** y sigue el asistente:
+   1. Revisar la identidad.
+   2. Crear el proyecto de Firebase (Authentication con email/contraseña y
+      Firestore) y pegar su `firebaseConfig`.
+   3. Publicar las reglas de seguridad (`firestore.rules`) y verificarlas.
+   4. Crear la cuenta de administrador.
+   5. Subir la configuración y, si quieres, los proyectos del prototipo.
+   6. Cargar las variables en Vercel y volver a desplegar: a mano copiando un
+      bloque, o automático con un token de Vercel de un solo uso.
+4. Cuando termine el despliegue, entra a `/admin/login`.
+
+> **Importante:** crea el administrador (paso 4) **antes** de publicar las
+> variables en Vercel. Mientras no exista `settings/admins`, cualquier persona
+> con sesión en tu Firebase podría registrarse como primer administrador. Si
+> configuras las variables a mano sin usar el asistente, crea el administrador
+> de inmediato.
+
+## Desarrollo local
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3000, en modo prototipo
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Probar el modo producción sin un Firebase real
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Los proyectos con ID `demo-*` en localhost se conectan a los emuladores locales
+(requiere Java):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run emulators    # Firestore :8080 y Auth :9099, con firestore.rules cargadas
+```
 
-## Learn More
+En otra terminal, crea `.env.local` con:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+NEXT_PUBLIC_FIREBASE_API_KEY=demo-api-key
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=demo-productora.firebaseapp.com
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-productora
+NEXT_PUBLIC_FIREBASE_APP_ID=1:1234567890:web:demo
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+y reinicia `npm run dev`. También puedes recorrer el asistente `/setup` sin
+`.env.local`, pegando esa misma configuración en el paso 2.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Scripts
 
-## Deploy on Vercel
+| Script | Qué hace |
+|---|---|
+| `npm run dev` / `build` / `start` | Next.js (sincronizan antes las reglas del asistente) |
+| `npm test` | Pruebas unitarias (Vitest) |
+| `npm run test:rules` | Pruebas de `firestore.rules` contra el emulador |
+| `npm run emulators` | Emuladores de Firestore y Auth |
+| `npm run typecheck` / `lint` | TypeScript y ESLint |
+| `npm run sync:rules` | Copia `firestore.rules` al asistente (`lib/setup/firestore-rules.ts`) |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Modelo de datos
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Ruta | Contenido | Acceso |
+|---|---|---|
+| `projects/{id}` | Título, cliente, categoría, video, portada, año, destacado, orden | Lectura pública, escritura admin |
+| `projectStats/{projectId}` | Contador de reproducciones | El público solo suma +1; lectura admin |
+| `settings/site` | Identidad, tema, textos, contacto, redes, categorías | Lectura pública, escritura admin |
+| `settings/admins` | UIDs de administradores | Solo admins (el primero se registra una vez) |
+| `messages/{id}` | Mensajes del formulario de contacto | El público solo crea; admin lee, marca y borra |
+
+Las reglas validan tipo, tamaño y campos permitidos de cada documento. Hay 26
+pruebas en `tests/rules/` que usan el mismo `FirebaseProvider` que la app.
+
+## Seguridad: checklist antes de compartir el sitio
+
+- [ ] Crear el administrador antes de publicar las variables (ver arriba).
+- [ ] Desactivar el registro público en Firebase: Authentication → Settings →
+      User actions → desmarcar *Enable create (sign-up)*.
+- [ ] Activar **App Check** (reCAPTCHA v3, gratis) y aplicarlo en Firestore. El
+      formulario de contacto y el contador de vistas aceptan escrituras
+      anónimas; sin App Check, un bot podría agotar la cuota diaria gratuita de
+      escrituras y bloquear también los cambios del panel ese día.
+- [ ] Restringir la API key de Firebase por dominio en Google Cloud Console →
+      Credenciales (referentes HTTP: tu dominio y `*.vercel.app`).
+- [ ] Agregar tu dominio en Firebase → Authentication → Settings → Authorized
+      domains.
+- [ ] Si usaste el paso automático de Vercel, borrar el token.
+
+Limitaciones conocidas: el contador de reproducciones es orientativo (sin login
+de visitantes no se puede impedir que alguien lo repita; la app cuenta una vez
+por sesión del navegador). Las reglas no pueden validar elemento por elemento
+las listas `categories` y `uids`; solo un administrador puede escribirlas.
+
+## Estructura
+
+```
+app/                 rutas: landing, /admin, /setup, /api/thumb, /api/setup/vercel
+components/public/   landing (hero, portafolio, reproductor, contacto)
+components/admin/    panel (proyectos, configuración, mensajes, kit de Instagram)
+components/setup/    asistente para habilitar el proyecto
+lib/data/            interfaz de datos, providers y validación compartida
+lib/instagram/       pieza gráfica en Canvas y texto para publicar
+lib/setup/           lectura de firebaseConfig y comprobaciones del asistente
+firestore.rules      reglas de seguridad (fuente única)
+tests/rules/         pruebas de las reglas
+```

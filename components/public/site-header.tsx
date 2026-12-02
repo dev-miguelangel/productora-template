@@ -1,9 +1,10 @@
 import type { SiteSettings } from "@/types";
 
+// En celular solo se muestra Contacto para que el nombre no se corte.
 const NAV = [
-  { href: "#trabajos", label: "Trabajos" },
-  { href: "#nosotros", label: "Nosotros" },
-  { href: "#contacto", label: "Contacto" },
+  { href: "#trabajos", label: "Trabajos", mobile: false },
+  { href: "#nosotros", label: "Nosotros", mobile: false },
+  { href: "#contacto", label: "Contacto", mobile: true },
 ];
 
 /** Va sobre la franja negra superior del hero. */
@@ -23,8 +24,8 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
         </a>
         <nav aria-label="Principal">
           <ul className="flex gap-4 text-sm sm:gap-8 sm:text-base">
-            {NAV.map(({ href, label }) => (
-              <li key={href}>
+            {NAV.map(({ href, label, mobile }) => (
+              <li key={href} className={mobile ? "" : "hidden sm:block"}>
                 <a href={href} className="text-white/80 hover:text-white">
                   {label}
                 </a>
