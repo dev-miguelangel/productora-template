@@ -1,156 +1,133 @@
-# Template para productoras audiovisuales
+# Sitio web para productoras audiovisuales
 
-Sitio web con portafolio de videos y panel de administración, pensado para que
-cada productora lo despliegue en **su propia cuenta de Vercel y su propio
-Firebase**, sin costo (plan Hobby de Vercel + plan Spark de Firebase).
+Una página web lista para usar, con tu portafolio de videos y fotos, formulario
+de contacto y un panel para administrarlo todo sin saber programar.
 
-- **Landing pública:** portada en formato cine con showreel, portafolio filtrable
-  por tipo (video o fotografía) y categoría, reproductor de YouTube
-  (`youtube-nocookie.com`), visor de galerías, sección Nosotros y formulario de
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdev-miguelangel%2Fproductora-template&project-name=mi-productora&repository-name=mi-productora)
+
+## Qué incluye
+
+- **Portafolio** de videos (de YouTube) y de fotografía, con filtros por tipo y
+  categoría, y un reproductor y visor de fotos a pantalla completa.
+- **Seis diseños** para la página principal. Puedes cambiarlo cuando quieras.
+- **Formulario de contacto**: los mensajes llegan a tu panel.
+- **Panel de administración** para agregar trabajos, ocultarlos, cambiar
+  textos, colores y redes sociales, y ver cuántas veces se vio cada trabajo.
+- **Kit para Instagram**: arma la imagen y el texto de cada publicación.
+- Tema claro u oscuro y el color de tu marca.
+
+## Qué necesitas
+
+- Una cuenta de **GitHub**, una de **Vercel** y una de **Google** (para
+  Firebase). Las tres se crean gratis.
+- No necesitas instalar nada en tu computador: todo se hace desde el navegador.
+- Tus videos subidos a **YouTube** (públicos u ocultos con enlace).
+- Para las fotos, un lugar donde alojarlas con un enlace directo a cada imagen,
+  como [Cloudinary](https://cloudinary.com) o [ImgBB](https://imgbb.com).
+
+### Cuánto cuesta
+
+- **Firebase** (la base de datos): gratis para el uso normal de un sitio como
+  este.
+- **Vercel** (donde vive la página): su plan gratuito (Hobby) es solo para uso
+  personal y no comercial. Para el sitio de una empresa corresponde el plan
+  **Pro**. Revisa los precios y condiciones actuales en
+  [vercel.com/pricing](https://vercel.com/pricing).
+- **Dominio propio** (opcional, como `tuproductora.com`): se compra aparte.
+
+## Paso 1: crea tu copia del sitio
+
+1. Pulsa el botón **Deploy** de arriba.
+2. Vercel te pedirá entrar. Elige **Continuar con GitHub**.
+3. Escribe el nombre que quieras para tu proyecto y pulsa **Create** (o
+   **Deploy**). Vercel crea una copia del sitio en tu GitHub y lo publica.
+4. Espera uno o dos minutos. Al terminar verás la dirección de tu sitio
+   (algo como `mi-productora.vercel.app`).
+
+Tu sitio ya funciona, en **modo prototipo**: muestra contenido de ejemplo y el
+panel está abierto, pero lo que cambies solo se guarda en tu navegador.
+
+## Paso 2: personalízalo
+
+1. Entra a `tu-sitio.vercel.app/admin`.
+2. En **Configuración**, cambia el nombre, la frase, los colores, el diseño de
+   la portada, tus datos de contacto y tus redes sociales.
+3. En **Proyectos**, prueba agregar un trabajo: pega el enlace de un video de
+   YouTube o los enlaces de tus fotos.
+
+Así ves cómo quedará antes de dar el paso siguiente.
+
+## Paso 3: habilita tu sitio
+
+Este paso conecta el sitio a tu propia base de datos para que lo que hagas en
+el panel quede publicado para todos y el panel pida contraseña. Toma entre 15 y
+20 minutos.
+
+1. En el panel, pulsa **Habilitar proyecto** (arriba, en el aviso de modo
+   prototipo).
+2. Sigue el asistente. Te guía para:
+   - crear tu proyecto gratuito en Firebase y conectarlo;
+   - activar las reglas de seguridad;
+   - crear tu cuenta de administrador;
+   - pasar a tu base de datos lo que personalizaste;
+   - copiar la configuración en Vercel y volver a publicar el sitio.
+3. Cuando Vercel termine de publicar, entra a `tu-sitio.vercel.app/admin/login`
+   con el email y la contraseña que creaste.
+
+> Crea tu cuenta de administrador en el asistente **antes** de copiar la
+> configuración en Vercel. Así nadie más puede reclamar el panel.
+
+## Paso 4 (opcional): usa tu propio dominio
+
+1. En Vercel, abre tu proyecto → **Settings** → **Domains** y escribe tu
+   dominio. Vercel te dirá qué registros configurar donde compraste el dominio.
+2. En Firebase, abre **Authentication** → **Settings** → **Authorized domains**
+   y agrega el mismo dominio.
+
+## Uso diario
+
+- **Agregar un trabajo:** Panel → Proyectos → Agregar proyecto.
+- **Ocultar un trabajo** sin borrarlo: el botón del ojo en la lista.
+- **Leer mensajes:** Panel → Mensajes.
+- **Publicar en Instagram:** el botón del avión de papel en cada trabajo.
+- **Cambiar el diseño o los colores:** Panel → Configuración.
+
+## Mantén tu sitio seguro
+
+Después de habilitarlo, dedica cinco minutos a esto:
+
+- En Firebase → **Authentication** → **Settings** → **User actions**, desactiva
+  la creación de cuentas nuevas (*Enable create / sign-up*). El asistente te lo
+  recuerda.
+- Activa **App Check** en Firebase para frenar bots en el formulario de
   contacto.
-- **Panel `/admin`:** trabajos de video (portada automática desde YouTube) o
-  de fotografía (galería de hasta 30 fotos), que se pueden ocultar sin
-  borrarlos,
-  configuración del sitio (nombre, tema claro u oscuro, color de acento, redes),
-  estadísticas, bandeja de mensajes y kit para publicar en Instagram (imagen en
-  Canvas + texto con hashtags).
-- **Seis diseños para la landing**, elegibles en Configuración: Cine (por
-  defecto), Bento grid, Pantalla dividida, Masonry, Hero full bleed y Editorial
-  asimétrico. Cada uno se puede ver antes de guardarlo con `/?diseno=<nombre>`
-  (`cinema`, `bento`, `split`, `masonry`, `fullbleed`, `editorial`).
-- **Asistente `/setup`:** pasa el sitio de prototipo a producción paso a paso.
+- Si usaste un token de Vercel en el asistente, bórralo en
+  [vercel.com/account/tokens](https://vercel.com/account/tokens).
 
-Stack: Next.js 16 (App Router, Cache Components) · React 19 · Tailwind CSS 4 ·
-Firebase 13 (Authentication + Cloud Firestore) · TypeScript.
+La lista completa y su explicación están en la [guía técnica](DESARROLLO.md#seguridad-checklist-antes-de-compartir-el-sitio).
 
-## Cómo funciona: prototipo y producción
+## Preguntas frecuentes
 
-| | Prototipo | Producción |
-|---|---|---|
-| Cuándo | No existen las variables `NEXT_PUBLIC_FIREBASE_*` | Las variables existen |
-| Datos | Contenido de ejemplo + cambios guardados en el navegador | Cloud Firestore |
-| Panel | Abierto, con aviso y botón **Habilitar proyecto** | Login con email y contraseña |
+**¿Puedo cambiar el diseño después?** Sí, cuando quieras, desde Configuración.
+Cada diseño tiene una vista previa antes de guardarlo.
 
-Toda la app pasa por una sola interfaz de datos (`lib/data/types.ts`) con dos
-implementaciones: `DemoProvider` (localStorage) y `FirebaseProvider` (Firestore).
+**Mis fotos no aparecen.** El enlace debe abrir solo la imagen. Los enlaces para
+compartir de Google Drive o Google Fotos no sirven; usa Cloudinary o ImgBB.
 
-## Para una productora nueva
+**Después de habilitar sigo viendo el aviso de modo prototipo.** Vercel aún no
+termina de publicar o faltan las variables. Revisa el paso 6 del asistente y,
+en Vercel, que el último despliegue diga *Ready*.
 
-1. Despliega este repositorio en Vercel sin variables de entorno. El sitio
-   arranca en modo prototipo.
-2. Entra a `/admin`, personaliza nombre, colores, textos y redes, y prueba el
-   portafolio.
-3. Pulsa **Habilitar proyecto** y sigue el asistente:
-   1. Revisar la identidad.
-   2. Crear el proyecto de Firebase (Authentication con email/contraseña y
-      Firestore) y pegar su `firebaseConfig`.
-   3. Publicar las reglas de seguridad (`firestore.rules`) y verificarlas.
-   4. Crear la cuenta de administrador.
-   5. Subir la configuración y, si quieres, los proyectos del prototipo.
-   6. Cargar las variables en Vercel y volver a desplegar: a mano copiando un
-      bloque, o automático con un token de Vercel de un solo uso.
-4. Cuando termine el despliegue, entra a `/admin/login`.
+**Olvidé mi contraseña.** En Firebase → **Authentication** → **Users**, abre el
+menú de tu usuario y elige restablecer la contraseña: te llegará un email.
 
-> **Importante:** crea el administrador (paso 4) **antes** de publicar las
-> variables en Vercel. Mientras no exista `settings/admins`, cualquier persona
-> con sesión en tu Firebase podría registrarse como primer administrador. Si
-> configuras las variables a mano sin usar el asistente, crea el administrador
-> de inmediato.
+**¿Recibo mejoras de este proyecto?** Tu copia es independiente y no se
+actualiza sola. Si aparece una versión nueva, la guía técnica explica cómo
+incorporarla.
 
-## Dónde viven los videos y las fotos
+## Licencia y desarrollo
 
-El sitio no guarda archivos: así se mantiene en el plan gratuito de Firebase
-(Firebase Storage exige el plan de pago Blaze).
+Código abierto con licencia [MIT](LICENSE): puedes usarlo, modificarlo y
+compartirlo libremente.
 
-- **Videos:** se suben a YouTube y se pega el enlace.
-- **Fotos:** se pegan enlaces directos a cada imagen, alojadas en tu propio
-  sitio o en servicios como Cloudinary o ImgBB. Los enlaces para compartir de
-  Google Drive o Google Fotos no sirven porque no abren solo la imagen. Para que
-  el kit de Instagram pueda usar una foto como fondo, su servidor debe permitir
-  CORS (Cloudinary e ImgBB lo hacen); si no, la pieza se genera sin imagen.
-
-## Desarrollo local
-
-```bash
-npm install
-npm run dev          # http://localhost:3000, en modo prototipo
-```
-
-### Probar el modo producción sin un Firebase real
-
-Los proyectos con ID `demo-*` en localhost se conectan a los emuladores locales
-(requiere Java):
-
-```bash
-npm run emulators    # Firestore :8080 y Auth :9099, con firestore.rules cargadas
-```
-
-En otra terminal, crea `.env.local` con:
-
-```bash
-NEXT_PUBLIC_FIREBASE_API_KEY=demo-api-key
-NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=demo-productora.firebaseapp.com
-NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-productora
-NEXT_PUBLIC_FIREBASE_APP_ID=1:1234567890:web:demo
-```
-
-y reinicia `npm run dev`. También puedes recorrer el asistente `/setup` sin
-`.env.local`, pegando esa misma configuración en el paso 2.
-
-### Scripts
-
-| Script | Qué hace |
-|---|---|
-| `npm run dev` / `build` / `start` | Next.js (sincronizan antes las reglas del asistente) |
-| `npm test` | Pruebas unitarias (Vitest) |
-| `npm run test:rules` | Pruebas de `firestore.rules` contra el emulador |
-| `npm run emulators` | Emuladores de Firestore y Auth |
-| `npm run typecheck` / `lint` | TypeScript y ESLint |
-| `npm run sync:rules` | Copia `firestore.rules` al asistente (`lib/setup/firestore-rules.ts`) |
-
-## Modelo de datos
-
-| Ruta | Contenido | Acceso |
-|---|---|---|
-| `projects/{id}` | Tipo (video o foto), título, cliente, categoría, video o fotos, portada, año, destacado, visible, orden | El público lee solo los visibles; admin lee todo y escribe |
-| `projectStats/{projectId}` | Contador de reproducciones | El público solo suma +1; lectura admin |
-| `settings/site` | Identidad, tema, diseño de la landing, textos, contacto, redes, categorías | Lectura pública, escritura admin |
-| `settings/admins` | UIDs de administradores | Solo admins (el primero se registra una vez) |
-| `messages/{id}` | Mensajes del formulario de contacto | El público solo crea; admin lee, marca y borra |
-
-Las reglas validan tipo, tamaño y campos permitidos de cada documento. Hay 35
-pruebas en `tests/rules/` que usan el mismo `FirebaseProvider` que la app.
-
-## Seguridad: checklist antes de compartir el sitio
-
-- [ ] Crear el administrador antes de publicar las variables (ver arriba).
-- [ ] Desactivar el registro público en Firebase: Authentication → Settings →
-      User actions → desmarcar *Enable create (sign-up)*.
-- [ ] Activar **App Check** (reCAPTCHA v3, gratis) y aplicarlo en Firestore. El
-      formulario de contacto y el contador de vistas aceptan escrituras
-      anónimas; sin App Check, un bot podría agotar la cuota diaria gratuita de
-      escrituras y bloquear también los cambios del panel ese día.
-- [ ] Restringir la API key de Firebase por dominio en Google Cloud Console →
-      Credenciales (referentes HTTP: tu dominio y `*.vercel.app`).
-- [ ] Agregar tu dominio en Firebase → Authentication → Settings → Authorized
-      domains.
-- [ ] Si usaste el paso automático de Vercel, borrar el token.
-
-Limitaciones conocidas: el contador de reproducciones es orientativo (sin login
-de visitantes no se puede impedir que alguien lo repita; la app cuenta una vez
-por sesión del navegador). Las reglas no pueden validar elemento por elemento
-las listas `categories` y `uids`; solo un administrador puede escribirlas.
-
-## Estructura
-
-```
-app/                 rutas: landing, /admin, /setup, /api/thumb, /api/setup/vercel
-components/public/   landing (hero, portafolio, reproductor, contacto)
-components/admin/    panel (proyectos, configuración, mensajes, kit de Instagram)
-components/setup/    asistente para habilitar el proyecto
-lib/data/            interfaz de datos, providers y validación compartida
-lib/instagram/       pieza gráfica en Canvas y texto para publicar
-lib/setup/           lectura de firebaseConfig y comprobaciones del asistente
-firestore.rules      reglas de seguridad (fuente única)
-tests/rules/         pruebas de las reglas
-```
+¿Quieres modificar el código? Revisa la [guía técnica](DESARROLLO.md).

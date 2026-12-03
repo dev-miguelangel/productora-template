@@ -226,7 +226,7 @@ function FirebaseStep({ state, update, next }: StepProps) {
         items={[
           <>Entra a la <ExtLink href="https://console.firebase.google.com/">consola de Firebase</ExtLink> y crea un proyecto. Google Analytics es opcional.</>,
           <>En <strong>Authentication</strong>, pulsa Comenzar y activa el proveedor <strong>Correo electrónico/contraseña</strong>.</>,
-          <>En <strong>Firestore Database</strong>, crea la base de datos en modo de producción y elige la ubicación más cercana a tu público.</>,
+          <>En <strong>Firestore Database</strong>, crea la base de datos. Si te pide elegir edición, elige <strong>Standard</strong> (la que tiene plan gratuito); luego el modo de producción y la ubicación más cercana a tu público.</>,
           <>En la configuración del proyecto (ícono de engranaje), agrega una <strong>app web</strong>. No hace falta Firebase Hosting.</>,
           <>Copia el bloque <code className="rounded bg-ink/10 px-1">firebaseConfig</code> que aparece y pégalo aquí abajo.</>,
         ]}
@@ -359,7 +359,7 @@ function AdminStep({ state, update, next }: StepProps) {
             <ExtLink href={`https://console.firebase.google.com/project/${projectId}/authentication/settings`}>
               Authentication → Settings → User actions
             </ExtLink>{" "}
-            desmarca <strong>Enable create (sign-up)</strong> y guarda. Aunque alguien creara una cuenta, las
+            desmarca la opción de crear cuentas (<strong>Enable create (sign-up)</strong>) y guarda. Aunque alguien creara una cuenta, las
             reglas no le darían acceso; esto solo evita cuentas basura.
           </Notice>
           <Button onClick={next}>Continuar</Button>
@@ -602,6 +602,7 @@ function DoneStep({ state }: StepProps) {
           <>Abre tu sitio publicado y entra a <strong>/admin/login</strong> con {state.adminEmail ? <strong>{state.adminEmail}</strong> : "tu cuenta de administrador"}.</>,
           <>Si aún ves el aviso de modo prototipo, el despliegue no ha terminado o faltan variables: revisa el paso 6.</>,
           <>Confirma que desactivaste el registro público en Firebase (paso 4) y, si usaste un token de Vercel, bórralo.</>,
+          <>Si vas a usar tu propio dominio, agrégalo en Vercel (Settings → Domains) y en Firebase (Authentication → Settings → Authorized domains).</>,
         ]}
       />
       <div className="mt-8 max-w-2xl">
