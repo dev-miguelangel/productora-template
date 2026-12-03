@@ -34,6 +34,8 @@ rules_version = '2';
 //   - socials: map {instagram, youtube, vimeo, tiktok, linkedin, whatsapp}
 //              cada valor "" o URL (..500)
 //   - showreelProjectId: string (0..40)
+//   - layout: 'cinema' | 'bento' | 'split' | 'masonry' | 'fullbleed' | 'editorial'
+//             (opt; sin el campo = 'cinema', documentos anteriores)
 //   - updatedAt: timestamp (= request.time)
 //   Público: lectura. Admin: escritura.
 //
@@ -171,9 +173,13 @@ service cloud.firestore {
     // Las reglas no pueden iterar listas: el contenido de `categories` se valida
     // en la app (lib/data/validation.ts) y solo un admin puede escribirla.
     function isValidSettings(d) {
-      return hasExactly(['siteName', 'tagline', 'logoUrl', 'accentColor', 'theme',
-                         'about', 'email', 'phone', 'location', 'categories',
-                         'socials', 'showreelProjectId', 'updatedAt'])
+      return incoming().keys().hasAll(['siteName', 'tagline', 'logoUrl', 'accentColor', 'theme',
+                                       'about', 'email', 'phone', 'location', 'categories',
+                                       'socials', 'showreelProjectId', 'updatedAt'])
+        && incoming().keys().hasOnly(['siteName', 'tagline', 'logoUrl', 'accentColor', 'theme',
+                                      'about', 'email', 'phone', 'location', 'categories',
+                                      'socials', 'showreelProjectId', 'layout', 'updatedAt'])
+        && d.get('layout', 'cinema') in ['cinema', 'bento', 'split', 'masonry', 'fullbleed', 'editorial']
         && isStr(d.siteName, 1, 80)
         && isStr(d.tagline, 0, 160)
         && isOptionalUrl(d.logoUrl)

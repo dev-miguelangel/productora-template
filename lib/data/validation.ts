@@ -4,6 +4,7 @@
  */
 import { parseYouTubeId } from "@/lib/youtube";
 import {
+  LANDING_LAYOUTS,
   SOCIAL_NETWORKS,
   type MessageInput,
   type Project,
@@ -146,6 +147,7 @@ export function normalizeSettings(input: SiteSettingsInput): SiteSettingsInput {
     categories,
     socials,
     showreelProjectId: str(input.showreelProjectId, "Showreel", 0, LIMITS.projectId),
+    layout: (LANDING_LAYOUTS as readonly string[]).includes(input.layout) ? input.layout : "cinema",
   };
 }
 

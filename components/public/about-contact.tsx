@@ -12,12 +12,19 @@ import { SocialLinks } from "./social-links";
 
 const OTHER = "Otro";
 
-export function AboutContact({ settings }: { settings: SiteSettings }) {
+/**
+ * `compact`: una sola columna, para cuando la sección vive dentro de una
+ * columna angosta (diseño de pantalla dividida).
+ */
+export function AboutContact({ settings, compact = false }: { settings: SiteSettings; compact?: boolean }) {
   const phoneHref = settings.phone.replace(/[^\d+]/g, "");
+  const container = compact
+    ? "grid px-6 sm:px-10"
+    : "mx-auto grid max-w-[110rem] px-4 sm:px-8 lg:grid-cols-[1fr_2fr]";
   return (
     <>
       <section id="nosotros" aria-labelledby="nosotros-title" className="scroll-mt-6 border-t border-line py-16 sm:py-24">
-        <div className="mx-auto grid max-w-[110rem] gap-10 px-4 sm:px-8 lg:grid-cols-[1fr_2fr]">
+        <div className={`${container} gap-10`}>
           <h2 id="nosotros-title" className="font-wide text-3xl font-extrabold tracking-tight sm:text-5xl">
             Nosotros
           </h2>
@@ -28,7 +35,7 @@ export function AboutContact({ settings }: { settings: SiteSettings }) {
       </section>
 
       <section id="contacto" aria-labelledby="contacto-title" className="scroll-mt-6 border-t border-line py-16 sm:py-24">
-        <div className="mx-auto grid max-w-[110rem] gap-12 px-4 sm:px-8 lg:grid-cols-[1fr_2fr]">
+        <div className={`${container} gap-12`}>
           <div>
             <h2 id="contacto-title" className="font-wide text-3xl font-extrabold tracking-tight sm:text-5xl">
               Contacto

@@ -13,6 +13,10 @@ Firebase**, sin costo (plan Hobby de Vercel + plan Spark de Firebase).
   configuración del sitio (nombre, tema claro u oscuro, color de acento, redes),
   estadísticas, bandeja de mensajes y kit para publicar en Instagram (imagen en
   Canvas + texto con hashtags).
+- **Seis diseños para la landing**, elegibles en Configuración: Cine (por
+  defecto), Bento grid, Pantalla dividida, Masonry, Hero full bleed y Editorial
+  asimétrico. Cada uno se puede ver antes de guardarlo con `/?diseno=<nombre>`
+  (`cinema`, `bento`, `split`, `masonry`, `fullbleed`, `editorial`).
 - **Asistente `/setup`:** pasa el sitio de prototipo a producción paso a paso.
 
 Stack: Next.js 16 (App Router, Cache Components) · React 19 · Tailwind CSS 4 ·
@@ -109,11 +113,11 @@ y reinicia `npm run dev`. También puedes recorrer el asistente `/setup` sin
 |---|---|---|
 | `projects/{id}` | Tipo (video o foto), título, cliente, categoría, video o fotos, portada, año, destacado, orden | Lectura pública, escritura admin |
 | `projectStats/{projectId}` | Contador de reproducciones | El público solo suma +1; lectura admin |
-| `settings/site` | Identidad, tema, textos, contacto, redes, categorías | Lectura pública, escritura admin |
+| `settings/site` | Identidad, tema, diseño de la landing, textos, contacto, redes, categorías | Lectura pública, escritura admin |
 | `settings/admins` | UIDs de administradores | Solo admins (el primero se registra una vez) |
 | `messages/{id}` | Mensajes del formulario de contacto | El público solo crea; admin lee, marca y borra |
 
-Las reglas validan tipo, tamaño y campos permitidos de cada documento. Hay 30
+Las reglas validan tipo, tamaño y campos permitidos de cada documento. Hay 31
 pruebas en `tests/rules/` que usan el mismo `FirebaseProvider` que la app.
 
 ## Seguridad: checklist antes de compartir el sitio

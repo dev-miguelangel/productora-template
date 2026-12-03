@@ -155,6 +155,7 @@ export const seedSettings: SiteSettings = {
     whatsapp: "",
   },
   showreelProjectId: "demo-1",
+  layout: "cinema",
   updatedAt: BASE_TIME,
 };
 

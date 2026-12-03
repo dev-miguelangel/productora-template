@@ -76,6 +76,11 @@
   font-variation-settings: "wdth" 85;
 }
 
+/* Titulares condensados del diseño editorial. */
+@utility font-condensed {
+  font-variation-settings: "wdth" 68;
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
@@ -125,6 +130,16 @@
     opacity: 1;
     transform: none;
     letter-spacing: -0.02em;
+  }
+}
+
+/* Acercamiento lento de la portada en el diseño Full bleed. */
+@keyframes slow-zoom {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
   }
 }
 

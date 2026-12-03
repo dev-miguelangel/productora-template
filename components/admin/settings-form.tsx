@@ -4,6 +4,7 @@ import { Loader2, Moon, Plus, Sun, X } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { refreshPublicContent } from "@/app/actions";
 import { useSiteSettings } from "@/components/site-settings-provider";
+import { LayoutPicker } from "@/components/admin/layout-picker";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
@@ -139,6 +140,13 @@ export function SettingsForm() {
             </div>
           )}
         </Field>
+      </Section>
+
+      <Section
+        title="Diseño de la portada"
+        description="Cómo se organiza la página principal. Usa Vista previa para verlo con tu contenido antes de guardar."
+      >
+        <LayoutPicker value={draft.layout} onChange={(layout) => set("layout", layout)} />
       </Section>
 
       <Section title="Sobre la productora">

@@ -318,10 +318,22 @@ describe("settings/site", () => {
     await assertFails(new FirebaseProvider(intruderDb()).saveSettings(settingsInput));
   });
 
+  it("guarda el diseño elegido y acepta configuraciones antiguas sin diseño", async () => {
+    const provider = new FirebaseProvider(adminDb());
+    await assertSucceeds(provider.saveSettings({ ...settingsInput, layout: "editorial" }));
+    expect((await provider.getSettings()).layout).toBe("editorial");
+
+    const { layout, ...legacy } = settingsInput;
+    void layout;
+    await assertSucceeds(setDoc(doc(adminDb(), "settings/site"), { ...legacy, updatedAt: serverTimestamp() }));
+    expect((await provider.getSettings()).layout).toBe("cinema");
+  });
+
   it("rechaza datos inválidos aunque venga del admin", async () => {
     const ref = doc(adminDb(), "settings/site");
     const base = { ...settingsInput, updatedAt: serverTimestamp() };
     await assertFails(setDoc(ref, { ...base, theme: "neon" }));
+    await assertFails(setDoc(ref, { ...base, layout: "carrusel" }));
     await assertFails(setDoc(ref, { ...base, accentColor: "red" }));
     await assertFails(setDoc(ref, { ...base, extra: 1 }));
     await assertFails(

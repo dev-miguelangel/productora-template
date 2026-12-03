@@ -4,16 +4,30 @@ import { useCallback, useEffect, useState } from "react";
 import { useSiteSettings } from "@/components/site-settings-provider";
 import { getDataProvider, type DataProvider } from "@/lib/data";
 import { useData } from "@/lib/hooks/use-data";
-import type { Project, SiteSettings } from "@/types";
-import { AboutContact } from "./about-contact";
-import { Hero } from "./hero";
-import { PortfolioGrid } from "./portfolio-grid";
-import { SiteHeader } from "./site-header";
+import { LANDING_LAYOUTS, type LandingLayout, type Project, type SiteSettings } from "@/types";
+import { BentoLayout } from "./layouts/bento";
+import { CinemaLayout } from "./layouts/cinema";
+import { EditorialLayout } from "./layouts/editorial";
+import { FullBleedLayout } from "./layouts/fullbleed";
+import { LAYOUT_NAMES } from "./layouts/names";
+import { MasonryLayout } from "./layouts/masonry";
+import type { LayoutProps } from "./layouts/shared";
+import { SplitLayout } from "./layouts/split";
 import { SocialLinks } from "./social-links";
 import { ProjectModal } from "./project-modal";
 
 const loadProjects = (p: DataProvider) => p.listProjects();
 const PARAM = "proyecto";
+const PREVIEW_PARAM = "diseno";
+
+const LAYOUTS: Record<LandingLayout, (props: LayoutProps) => React.ReactNode> = {
+  cinema: CinemaLayout,
+  bento: BentoLayout,
+  split: SplitLayout,
+  masonry: MasonryLayout,
+  fullbleed: FullBleedLayout,
+  editorial: EditorialLayout,
+};
 
 /** El showreel elegido; si no hay, el primer video destacado, luego cualquier video. */
 function pickShowreel(projects: Project[], settings: SiteSettings): Project | null {
@@ -72,14 +86,34 @@ export function Landing({ initialProjects }: { initialProjects: Project[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Vista previa desde la configuración: /?diseno=<layout> (no guarda nada).
+  const [preview, setPreview] = useState<LandingLayout | null>(null);
+  useEffect(() => {
+    const value = new URLSearchParams(window.location.search).get(PREVIEW_PARAM);
+    if (value && (LANDING_LAYOUTS as readonly string[]).includes(value)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- la URL solo existe en el navegador
+      setPreview(value as LandingLayout);
+    }
+  }, []);
+
+  const layout = preview ?? settings.layout ?? "cinema";
+  const Layout = LAYOUTS[layout] ?? CinemaLayout;
+  const showreel = pickShowreel(projects, settings);
+
   return (
     <>
-      <SiteHeader settings={settings} />
-      <main>
-        <Hero settings={settings} showreel={pickShowreel(projects, settings)} onPlay={open} />
-        <PortfolioGrid projects={projects} categories={settings.categories} onOpen={open} />
-        <AboutContact settings={settings} />
-      </main>
+      {preview && (
+        <PreviewBar
+          layout={preview}
+          onExit={() => {
+            setPreview(null);
+            const url = new URL(window.location.href);
+            url.searchParams.delete(PREVIEW_PARAM);
+            window.history.replaceState(null, "", url);
+          }}
+        />
+      )}
+      <Layout settings={settings} projects={projects} showreel={showreel} onOpen={open} />
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-[110rem] flex-wrap items-center justify-between gap-6 px-4 py-10 text-sm text-muted sm:px-8">
           <p className="font-wide font-extrabold text-ink">{settings.siteName}</p>
@@ -88,5 +122,20 @@ export function Landing({ initialProjects }: { initialProjects: Project[] }) {
       </footer>
       <ProjectModal project={active} onClose={close} />
     </>
+  );
+}
+
+function PreviewBar({ layout, onExit }: { layout: LandingLayout; onExit: () => void }) {
+  return (
+    <div role="status" className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">
+      <div className="flex items-center gap-4 rounded-full border border-line bg-surface px-5 py-2.5 text-sm shadow-lg">
+        <span>
+          Vista previa: <strong className="font-semibold">{LAYOUT_NAMES[layout]}</strong>
+        </span>
+        <button type="button" onClick={onExit} className="text-accent-ink underline underline-offset-4">
+          Ver diseño guardado
+        </button>
+      </div>
+    </div>
   );
 }

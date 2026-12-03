@@ -55,6 +55,11 @@ export type SocialNetwork = (typeof SOCIAL_NETWORKS)[number];
 /** URL completa por red; cadena vacía = no se muestra. */
 export type SocialLinks = Record<SocialNetwork, string>;
 
+/** Diseños disponibles para la landing. "cinema" es el original. */
+export const LANDING_LAYOUTS = ["cinema", "bento", "split", "masonry", "fullbleed", "editorial"] as const;
+
+export type LandingLayout = (typeof LANDING_LAYOUTS)[number];
+
 export interface SiteSettings {
   siteName: string;
   tagline: string;
@@ -70,6 +75,8 @@ export interface SiteSettings {
   socials: SocialLinks;
   /** id del proyecto mostrado como showreel; "" = el primero destacado */
   showreelProjectId: string;
+  /** Diseño de la landing. */
+  layout: LandingLayout;
   /** epoch ms */
   updatedAt: number;
 }
