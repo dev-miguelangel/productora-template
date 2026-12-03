@@ -108,9 +108,9 @@ export default function DashboardPage() {
           href="/admin/projects"
         />
         <StatTile
-          label="Reproducciones"
+          label="Vistas"
           value={totalViews}
-          detail="Veces que se abrió un video en el sitio"
+          detail="Veces que se abrió un trabajo en el sitio"
         />
         <StatTile
           label="Mensajes sin leer"
@@ -126,12 +126,12 @@ export default function DashboardPage() {
         </Panel>
         <Panel
           title="Lo más visto"
-          description={`Reproducciones por proyecto${viewRows.length === TOP_VIEWS ? `, los ${TOP_VIEWS} primeros` : ""}.`}
+          description={`Vistas por trabajo${viewRows.length === TOP_VIEWS ? `, los ${TOP_VIEWS} primeros` : ""}.`}
         >
           <HBarChart
             rows={viewRows}
-            unit={["reproducción", "reproducciones"]}
-            emptyText="Todavía nadie abrió un video. Las reproducciones se cuentan una vez por visita."
+            unit={["vista", "vistas"]}
+            emptyText="Todavía nadie abrió un trabajo. Las vistas se cuentan una vez por visita."
           />
         </Panel>
       </div>

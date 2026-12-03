@@ -44,7 +44,7 @@ const LAYOUTS: Record<IgFormat, Layout> = {
 
 export interface IgCardOptions {
   format: IgFormat;
-  project: Pick<Project, "title" | "client" | "category" | "year">;
+  project: Pick<Project, "type" | "title" | "client" | "category" | "year">;
   settings: Pick<SiteSettings, "siteName" | "accentColor">;
   image: HTMLImageElement | null;
 }
@@ -143,7 +143,7 @@ export function renderIgCard(canvas: HTMLCanvasElement, options: IgCardOptions):
   const brandY = L.pad + L.brandSize * 0.8;
   ctx.fillText(settings.siteName, L.pad, brandY, W - L.pad * 2);
 
-  const footerText = "Ver en el link de la bio";
+  const footerText = project.type === "photo" ? "Galería completa en el link de la bio" : "Ver en el link de la bio";
   if (L.footerAtTop) {
     setFont(ctx, 600, L.metaSize * 0.85, false);
     ctx.fillStyle = COLORS.muted;
@@ -169,7 +169,7 @@ export function renderIgCard(canvas: HTMLCanvasElement, options: IgCardOptions):
   // Distintivo
   let y = frameBottom + L.pad * (format === "square" ? 0.6 : 0.9);
   setFont(ctx, 700, L.badgeSize, false);
-  const badge = "Nuevo proyecto";
+  const badge = project.type === "photo" ? "Nueva sesión de fotos" : "Nuevo proyecto";
   const badgePadX = L.badgeSize * 0.7;
   const badgeH = L.badgeSize * 1.9;
   const badgeW = ctx.measureText(badge).width + badgePadX * 2;
@@ -221,16 +221,22 @@ function loadImage(src: string): Promise<HTMLImageElement> {
  * a través del proxy del mismo origen (/api/thumb).
  */
 export async function loadCoverImage(
-  project: Pick<Project, "youtubeId" | "thumbnailUrl">,
+  project: Pick<Project, "youtubeId" | "thumbnailUrl" | "images">,
 ): Promise<HTMLImageElement | null> {
   const isYouTube = project.thumbnailUrl.startsWith("https://img.youtube.com/");
-  if (project.thumbnailUrl && !isYouTube) {
+  // Portada personalizada o fotos del trabajo: sirven si su servidor permite CORS.
+  const candidates = [
+    ...(project.thumbnailUrl && !isYouTube ? [project.thumbnailUrl] : []),
+    ...project.images.filter((u) => u !== project.thumbnailUrl),
+  ];
+  for (const url of candidates.slice(0, 4)) {
     try {
-      return await loadImage(project.thumbnailUrl);
+      return await loadImage(url);
     } catch {
-      // Sin CORS: seguimos con la miniatura del video.
+      // Sin CORS o enlace roto: probamos la siguiente.
     }
   }
+  if (!project.youtubeId) return null;
   try {
     const maxres = await loadImage(`/api/thumb/${project.youtubeId}?q=maxresdefault`);
     if (maxres.naturalWidth > 120) return maxres;

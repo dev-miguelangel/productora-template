@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Loader2, Pencil, Plus, Send, Star, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Images, Loader2, Pencil, Play, Plus, Send, Star, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { refreshPublicContent } from "@/app/actions";
 import { Thumb } from "@/components/thumb";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
 import { getDataProvider, type DataProvider } from "@/lib/data";
+import { toProjectInput } from "@/lib/data/validation";
 import { friendlyError } from "@/lib/errors";
 import { useData } from "@/lib/hooks/use-data";
 import { isDemoMode } from "@/lib/mode";
@@ -50,16 +51,9 @@ export function ProjectList() {
   }
 
   function toggleFeatured(project: Project) {
-    const { title, client, category, youtubeUrl, thumbnailUrl, year, order } = project;
     void run(
       project.id,
-      (p) =>
-        p
-          .saveProject(
-            { title, client, category, youtubeUrl, thumbnailUrl, year, order, featured: !project.featured },
-            project.id,
-          )
-          .then(() => undefined),
+      (p) => p.saveProject(toProjectInput(project, { featured: !project.featured }), project.id).then(() => undefined),
       project.featured ? "Ya no está destacado" : "Proyecto destacado",
     );
   }
@@ -121,6 +115,10 @@ export function ProjectList() {
                   )}
                 </p>
                 <p className="mt-0.5 flex flex-wrap gap-x-3 text-sm text-muted">
+                  <span className="inline-flex items-center gap-1">
+                    {project.type === "photo" ? <Images className="size-3.5" aria-hidden /> : <Play className="size-3.5" aria-hidden />}
+                    {project.type === "photo" ? `${project.images.length} fotos` : "Video"}
+                  </span>
                   {project.client && <span>{project.client}</span>}
                   <span>{project.category}</span>
                   <span className="tabular">{project.year}</span>

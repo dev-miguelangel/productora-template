@@ -1,6 +1,7 @@
 /**
  * Contenido de ejemplo del modo prototipo. Los videos son películas abiertas
- * de la Blender Foundation (licencia Creative Commons), usadas solo como demo.
+ * de la Blender Foundation (licencia Creative Commons) y las fotos vienen de
+ * Lorem Picsum (fotografías de Unsplash de uso libre), usadas solo como demo.
  */
 import { youTubeThumbnail, youTubeWatchUrl } from "@/lib/youtube";
 import type { Message, Project, SiteSettings } from "@/types";
@@ -14,6 +15,8 @@ function demoProject(
 ): Project {
   return {
     id: `demo-${index + 1}`,
+    type: "video",
+    images: [],
     youtubeId,
     youtubeUrl: youTubeWatchUrl(youtubeId),
     thumbnailUrl: youTubeThumbnail(youtubeId, "maxresdefault"),
@@ -28,7 +31,48 @@ function demoProject(
   };
 }
 
-export const seedProjects: Project[] = [
+function picsum(id: number, portrait = false): string {
+  return portrait
+    ? `https://picsum.photos/id/${id}/1067/1600`
+    : `https://picsum.photos/id/${id}/1600/1067`;
+}
+
+function demoPhotoProject(
+  index: number,
+  images: string[],
+  data: Pick<Project, "title" | "client" | "category" | "year">,
+): Project {
+  return {
+    id: `demo-foto-${index + 1}`,
+    type: "photo",
+    images,
+    youtubeId: "",
+    youtubeUrl: "",
+    thumbnailUrl: images[0],
+    featured: false,
+    order: 0,
+    createdAt: BASE_TIME + (20 + index) * 86_400_000,
+    updatedAt: BASE_TIME + (20 + index) * 86_400_000,
+    ...data,
+  };
+}
+
+const seedPhotoProjects = [
+  demoPhotoProject(0, [picsum(1015), picsum(1036), picsum(1043, true), picsum(1018), picsum(1039), picsum(1044, true)], {
+    title: "Paisajes del sur",
+    client: "Revista Altiplano",
+    category: "Fotografía",
+    year: 2025,
+  }),
+  demoPhotoProject(1, [picsum(1067), picsum(338, true), picsum(1047), picsum(342), picsum(177, true)], {
+    title: "Ciudad de noche",
+    client: "Campaña Urbana",
+    category: "Fotografía",
+    year: 2026,
+  }),
+];
+
+const seedVideoProjects: Project[] = [
   demoProject(0, "R6MlUcmOul8", {
     title: "Tears of Steel",
     client: "Blender Foundation",
@@ -81,6 +125,15 @@ export const seedProjects: Project[] = [
   }),
 ];
 
+/** Videos y fotografía intercalados; `order` sigue la posición en la lista. */
+export const seedProjects: Project[] = [
+  ...seedVideoProjects.slice(0, 2),
+  seedPhotoProjects[0],
+  ...seedVideoProjects.slice(2, 5),
+  seedPhotoProjects[1],
+  ...seedVideoProjects.slice(5),
+].map((project, order) => ({ ...project, order }));
+
 export const seedSettings: SiteSettings = {
   siteName: "NN-producciones",
   tagline: "Historias que se ven, se sienten y se recuerdan.",
@@ -92,7 +145,7 @@ export const seedSettings: SiteSettings = {
   email: "contacto@ejemplo.com",
   phone: "+56 9 1234 5678",
   location: "Santiago, Chile",
-  categories: ["Comercial", "Videoclip", "Documental", "Corporativo"],
+  categories: ["Comercial", "Videoclip", "Documental", "Corporativo", "Fotografía"],
   socials: {
     instagram: "https://instagram.com/",
     youtube: "https://youtube.com/",
@@ -135,4 +188,6 @@ export const seedViews: Record<string, number> = {
   "demo-6": 18,
   "demo-7": 9,
   "demo-8": 4,
+  "demo-foto-1": 41,
+  "demo-foto-2": 26,
 };

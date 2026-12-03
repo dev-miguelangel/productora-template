@@ -25,6 +25,15 @@ describe("buildHashtags", () => {
   });
 });
 
+describe("fotografía", () => {
+  it("usa el texto y los hashtags de fotografía", () => {
+    const caption = buildCaption({ ...project, type: "photo" }, { siteName: "Studio" }, "u");
+    expect(caption).toContain("Nueva sesión de fotos: Spring");
+    expect(caption).toContain("galería completa");
+    expect(caption).toContain("#fotografia");
+  });
+});
+
 describe("buildCaption", () => {
   it("arma el texto con título, cliente, crédito, enlace y hashtags", () => {
     const caption = buildCaption(project, { siteName: "NN-producciones" }, "https://x.cl/?proyecto=1");

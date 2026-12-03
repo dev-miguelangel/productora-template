@@ -5,9 +5,11 @@ cada productora lo despliegue en **su propia cuenta de Vercel y su propio
 Firebase**, sin costo (plan Hobby de Vercel + plan Spark de Firebase).
 
 - **Landing pública:** portada en formato cine con showreel, portafolio filtrable
-  por categoría, reproductor de YouTube (`youtube-nocookie.com`), sección
-  Nosotros y formulario de contacto.
-- **Panel `/admin`:** proyectos (con portada automática desde YouTube),
+  por tipo (video o fotografía) y categoría, reproductor de YouTube
+  (`youtube-nocookie.com`), visor de galerías, sección Nosotros y formulario de
+  contacto.
+- **Panel `/admin`:** trabajos de video (portada automática desde YouTube) o
+  de fotografía (galería de hasta 30 fotos),
   configuración del sitio (nombre, tema claro u oscuro, color de acento, redes),
   estadísticas, bandeja de mensajes y kit para publicar en Instagram (imagen en
   Canvas + texto con hashtags).
@@ -49,6 +51,18 @@ implementaciones: `DemoProvider` (localStorage) y `FirebaseProvider` (Firestore)
 > con sesión en tu Firebase podría registrarse como primer administrador. Si
 > configuras las variables a mano sin usar el asistente, crea el administrador
 > de inmediato.
+
+## Dónde viven los videos y las fotos
+
+El sitio no guarda archivos: así se mantiene en el plan gratuito de Firebase
+(Firebase Storage exige el plan de pago Blaze).
+
+- **Videos:** se suben a YouTube y se pega el enlace.
+- **Fotos:** se pegan enlaces directos a cada imagen, alojadas en tu propio
+  sitio o en servicios como Cloudinary o ImgBB. Los enlaces para compartir de
+  Google Drive o Google Fotos no sirven porque no abren solo la imagen. Para que
+  el kit de Instagram pueda usar una foto como fondo, su servidor debe permitir
+  CORS (Cloudinary e ImgBB lo hacen); si no, la pieza se genera sin imagen.
 
 ## Desarrollo local
 
@@ -93,13 +107,13 @@ y reinicia `npm run dev`. También puedes recorrer el asistente `/setup` sin
 
 | Ruta | Contenido | Acceso |
 |---|---|---|
-| `projects/{id}` | Título, cliente, categoría, video, portada, año, destacado, orden | Lectura pública, escritura admin |
+| `projects/{id}` | Tipo (video o foto), título, cliente, categoría, video o fotos, portada, año, destacado, orden | Lectura pública, escritura admin |
 | `projectStats/{projectId}` | Contador de reproducciones | El público solo suma +1; lectura admin |
 | `settings/site` | Identidad, tema, textos, contacto, redes, categorías | Lectura pública, escritura admin |
 | `settings/admins` | UIDs de administradores | Solo admins (el primero se registra una vez) |
 | `messages/{id}` | Mensajes del formulario de contacto | El público solo crea; admin lee, marca y borra |
 
-Las reglas validan tipo, tamaño y campos permitidos de cada documento. Hay 26
+Las reglas validan tipo, tamaño y campos permitidos de cada documento. Hay 30
 pruebas en `tests/rules/` que usan el mismo `FirebaseProvider` que la app.
 
 ## Seguridad: checklist antes de compartir el sitio

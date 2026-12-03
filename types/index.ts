@@ -1,13 +1,22 @@
 export type ThemeMode = "dark" | "light";
 
+/** Un trabajo es un video de YouTube o una galería de fotos. */
+export type ProjectType = "video" | "photo";
+
 export interface Project {
   id: string;
+  type: ProjectType;
   title: string;
   client: string;
   category: string;
+  /** Solo video; "" en fotografía. */
   youtubeUrl: string;
+  /** Solo video; "" en fotografía. */
   youtubeId: string;
+  /** Portada. En fotografía, por defecto la primera foto. */
   thumbnailUrl: string;
+  /** Solo fotografía: URLs de las fotos, en orden. [] en video. */
+  images: string[];
   year: number;
   featured: boolean;
   order: number;
@@ -20,11 +29,13 @@ export interface Project {
 /** Lo que el admin edita. `youtubeId` se deriva de `youtubeUrl`. */
 export type ProjectInput = Pick<
   Project,
+  | "type"
   | "title"
   | "client"
   | "category"
   | "youtubeUrl"
   | "thumbnailUrl"
+  | "images"
   | "year"
   | "featured"
   | "order"

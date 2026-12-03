@@ -60,7 +60,12 @@ export class DemoProvider implements DataProvider {
       const parsed = JSON.parse(raw) as Partial<DemoState>;
       const seed = seedState();
       return {
-        projects: parsed.projects ?? seed.projects,
+        // Datos guardados antes de la fotografía no tienen `type` ni `images`.
+        projects: (parsed.projects ?? seed.projects).map((p) => ({
+          ...p,
+          type: p.type === "photo" ? "photo" : "video",
+          images: Array.isArray(p.images) ? p.images : [],
+        })),
         settings: { ...seed.settings, ...parsed.settings },
         messages: parsed.messages ?? seed.messages,
         views: parsed.views ?? seed.views,

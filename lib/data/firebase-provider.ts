@@ -54,6 +54,9 @@ function millis(value: unknown): number {
 function toProject(id: string, d: DocumentData): Project {
   return {
     id,
+    // Documentos anteriores a la fotografía no tienen `type` ni `images`.
+    type: d.type === "photo" ? "photo" : "video",
+    images: Array.isArray(d.images) ? d.images : [],
     title: d.title,
     client: d.client,
     category: d.category,

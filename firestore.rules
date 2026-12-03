@@ -5,12 +5,14 @@ rules_version = '2';
 // ===============================================================
 //
 // Collection: projects            Document ID: auto
+//   - type: 'video' | 'photo' (opt; sin el campo = 'video', documentos antiguos)
 //   - title: string (req, 1..120)
 //   - client: string (req, 0..120)
 //   - category: string (req, 1..40)
-//   - youtubeUrl: string (req, http(s) URL, 1..500)
-//   - youtubeId: string (req, exactly 11 chars [A-Za-z0-9_-])
+//   - youtubeUrl: string (req) video: http(s) URL 1..500 · foto: ""
+//   - youtubeId: string (req) video: 11 chars [A-Za-z0-9_-] · foto: ""
 //   - thumbnailUrl: string (req, http(s) URL, 1..500)
+//   - images: list<string> (opt) video: vacía · foto: 1..30 URLs
 //   - year: int (req, 1900..2100)
 //   - featured: bool (req)
 //   - order: int (req, 0..100000)
@@ -115,15 +117,38 @@ service cloud.firestore {
     // Domain Validators (usados en create Y update)
     // =============================================================
 
+    // `type` e `images` son opcionales para aceptar proyectos creados antes
+    // de que existiera la fotografía (se tratan como video).
+    function projectType(d) {
+      return d.get('type', 'video');
+    }
+
+    function isValidVideoMedia(d) {
+      return isUrl(d.youtubeUrl)
+        && d.youtubeId is string && d.youtubeId.matches('^[A-Za-z0-9_-]{11}$')
+        && d.get('images', []) == [];
+    }
+
+    // Las reglas no pueden recorrer listas: cada URL se valida en la app
+    // (lib/data/validation.ts) y solo un admin puede escribir proyectos.
+    function isValidPhotoMedia(d) {
+      return d.youtubeUrl == ''
+        && d.youtubeId == ''
+        && d.images is list && d.images.size() >= 1 && d.images.size() <= 30;
+    }
+
     function isValidProject(d) {
-      return hasExactly(['title', 'client', 'category', 'youtubeUrl', 'youtubeId',
-                         'thumbnailUrl', 'year', 'featured', 'order',
-                         'createdAt', 'updatedAt'])
+      return incoming().keys().hasAll(['title', 'client', 'category', 'youtubeUrl', 'youtubeId',
+                                       'thumbnailUrl', 'year', 'featured', 'order',
+                                       'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['type', 'images', 'title', 'client', 'category',
+                                      'youtubeUrl', 'youtubeId', 'thumbnailUrl', 'year',
+                                      'featured', 'order', 'createdAt', 'updatedAt'])
+        && projectType(d) in ['video', 'photo']
+        && (projectType(d) == 'video' ? isValidVideoMedia(d) : isValidPhotoMedia(d))
         && isStr(d.title, 1, 120)
         && isStr(d.client, 0, 120)
         && isStr(d.category, 1, 40)
-        && isUrl(d.youtubeUrl)
-        && d.youtubeId is string && d.youtubeId.matches('^[A-Za-z0-9_-]{11}$')
         && isUrl(d.thumbnailUrl)
         && isIntBetween(d.year, 1900, 2100)
         && d.featured is bool

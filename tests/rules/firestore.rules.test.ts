@@ -40,6 +40,8 @@ const ADMIN = "admin-uid";
 const INTRUDER = "intruder-uid";
 
 const validProject: ProjectInput = {
+  type: "video",
+  images: [],
   title: "Proyecto",
   client: "Cliente",
   category: "Comercial",
@@ -201,6 +203,75 @@ describe("projects", () => {
     await assertFails(
       updateDoc(ref, { thumbnailUrl: "javascript:alert(1)", updatedAt: serverTimestamp() }),
     );
+  });
+});
+
+describe("projects: fotografía", () => {
+  beforeEach(seedAdmin);
+
+  const photoProject: ProjectInput = {
+    ...validProject,
+    type: "photo",
+    youtubeUrl: "",
+    thumbnailUrl: "",
+    images: ["https://picsum.photos/id/1015/1600/1067", "https://picsum.photos/id/1036/1600/1067"],
+  };
+
+  it("el admin crea y edita un trabajo fotográfico con el provider", async () => {
+    const provider = new FirebaseProvider(adminDb());
+    const id = await assertSucceeds(provider.saveProject(photoProject));
+    const saved = await provider.getProject(id);
+    expect(saved?.type).toBe("photo");
+    expect(saved?.images).toHaveLength(2);
+    expect(saved?.thumbnailUrl).toBe(photoProject.images[0]);
+    await assertSucceeds(
+      provider.saveProject({ ...photoProject, images: [photoProject.images[1]] }, id),
+    );
+  });
+
+  it("rechaza fotografía sin fotos, con más de 30 o con datos de video", async () => {
+    const col = collection(adminDb(), "projects");
+    const base = {
+      ...photoProject,
+      youtubeId: "",
+      thumbnailUrl: photoProject.images[0],
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+    await assertFails(addDoc(col, { ...base, images: [] }));
+    await assertFails(addDoc(col, { ...base, images: Array.from({ length: 31 }, (_, i) => `https://x.cl/${i}.jpg`) }));
+    await assertFails(addDoc(col, { ...base, youtubeId: "aqz-KE-bpKQ" }));
+    await assertFails(addDoc(col, { ...base, type: "audio" }));
+    await assertSucceeds(addDoc(col, base));
+  });
+
+  it("un video no puede traer fotos", async () => {
+    await assertFails(
+      addDoc(collection(adminDb(), "projects"), {
+        ...validProject,
+        youtubeId: "aqz-KE-bpKQ",
+        images: ["https://x.cl/1.jpg"],
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }),
+    );
+  });
+
+  it("los proyectos antiguos sin type ni images siguen funcionando", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const { type, images, ...legacy } = validProject;
+      void type;
+      void images;
+      await setDoc(doc(asDb(ctx.firestore()), "projects", "antiguo"), {
+        ...legacy,
+        youtubeId: "aqz-KE-bpKQ",
+        createdAt: Timestamp.now(),
+        updatedAt: Timestamp.now(),
+      });
+    });
+    const provider = new FirebaseProvider(adminDb());
+    expect((await provider.getProject("antiguo"))?.type).toBe("video");
+    await assertSucceeds(provider.reorderProjects(["antiguo"]));
   });
 });
 

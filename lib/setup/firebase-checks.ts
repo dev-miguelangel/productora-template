@@ -6,7 +6,7 @@
 import type { FirebaseOptions } from "firebase/app";
 import { authFor, firestoreFor, getSetupApp } from "@/lib/firebase";
 import type { DemoState } from "@/lib/data/demo-provider";
-import type { ProjectInput } from "@/types";
+import { toProjectInput } from "@/lib/data/validation";
 
 export type CheckResult = { ok: true; message?: string } | { ok: false; error: string };
 
@@ -190,16 +190,7 @@ export async function migrateContent(
     } else {
       const ordered = state.projects.toSorted((a, b) => a.order - b.order);
       for (const [order, p] of ordered.entries()) {
-        const input: ProjectInput = {
-          title: p.title,
-          client: p.client,
-          category: p.category,
-          youtubeUrl: p.youtubeUrl,
-          thumbnailUrl: p.thumbnailUrl,
-          year: p.year,
-          featured: p.featured,
-          order,
-        };
+        const input = toProjectInput(p, { order });
         idMap.set(p.id, await provider.saveProject(input));
         result.projects += 1;
       }

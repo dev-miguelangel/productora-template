@@ -6,6 +6,7 @@ import { parseYouTubeId } from "@/lib/youtube";
 import {
   SOCIAL_NETWORKS,
   type MessageInput,
+  type Project,
   type ProjectInput,
   type SiteSettingsInput,
 } from "@/types";
@@ -19,6 +20,7 @@ export const LIMITS = {
   minYear: 1900,
   maxYear: 2100,
   maxOrder: 100_000,
+  maxImages: 30,
   siteName: 80,
   tagline: 160,
   about: 3000,
@@ -58,22 +60,57 @@ function int(value: unknown, field: string, min: number, max: number): number {
   return value;
 }
 
+/** Los campos editables de un proyecto existente. */
+export function toProjectInput(project: Project, overrides: Partial<ProjectInput> = {}): ProjectInput {
+  const { type, title, client, category, youtubeUrl, thumbnailUrl, images, year, featured, order } = project;
+  return { type, title, client, category, youtubeUrl, thumbnailUrl, images, year, featured, order, ...overrides };
+}
+
+/** Separa una lista de URLs pegadas (una por línea, o separadas por espacios). */
+export function splitImageUrls(text: string): string[] {
+  return text
+    .split(/[\s,]+/)
+    .map((u) => u.trim())
+    .filter(Boolean);
+}
+
 export function normalizeProject(
   input: ProjectInput,
 ): ProjectInput & { youtubeId: string } {
+  const type = input.type ?? "video";
+  if (type !== "video" && type !== "photo") {
+    throw new ValidationError("Tipo: debe ser video o fotografía");
+  }
+
+  const common = {
+    type,
+    title: str(input.title, "Título", 1, LIMITS.title),
+    client: str(input.client, "Cliente", 0, LIMITS.client),
+    category: str(input.category, "Categoría", 1, LIMITS.category),
+    year: int(input.year, "Año", LIMITS.minYear, LIMITS.maxYear),
+    featured: Boolean(input.featured),
+    order: int(input.order, "Orden", 0, LIMITS.maxOrder),
+  };
+
+  if (type === "photo") {
+    const images = [...new Set((input.images ?? []).map((u, i) => url(u, `Foto ${i + 1}`, true)))];
+    if (images.length < 1) throw new ValidationError("Fotos: agrega al menos una");
+    if (images.length > LIMITS.maxImages) {
+      throw new ValidationError(`Fotos: máximo ${LIMITS.maxImages} por trabajo`);
+    }
+    const cover = url(input.thumbnailUrl, "Portada", false);
+    return { ...common, youtubeUrl: "", youtubeId: "", images, thumbnailUrl: cover || images[0] };
+  }
+
   const youtubeUrl = url(input.youtubeUrl, "URL de YouTube", true);
   const youtubeId = parseYouTubeId(youtubeUrl);
   if (!youtubeId) throw new ValidationError("URL de YouTube: no es un video válido");
   return {
-    title: str(input.title, "Título", 1, LIMITS.title),
-    client: str(input.client, "Cliente", 0, LIMITS.client),
-    category: str(input.category, "Categoría", 1, LIMITS.category),
+    ...common,
     youtubeUrl,
     youtubeId,
+    images: [],
     thumbnailUrl: url(input.thumbnailUrl, "Miniatura", true),
-    year: int(input.year, "Año", LIMITS.minYear, LIMITS.maxYear),
-    featured: Boolean(input.featured),
-    order: int(input.order, "Orden", 0, LIMITS.maxOrder),
   };
 }
 

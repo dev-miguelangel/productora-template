@@ -10,14 +10,18 @@ import { Hero } from "./hero";
 import { PortfolioGrid } from "./portfolio-grid";
 import { SiteHeader } from "./site-header";
 import { SocialLinks } from "./social-links";
-import { VideoModal } from "./video-modal";
+import { ProjectModal } from "./project-modal";
 
 const loadProjects = (p: DataProvider) => p.listProjects();
 const PARAM = "proyecto";
 
+/** El showreel elegido; si no hay, el primer video destacado, luego cualquier video. */
 function pickShowreel(projects: Project[], settings: SiteSettings): Project | null {
+  const videos = projects.filter((p) => p.type === "video");
   return (
     projects.find((p) => p.id === settings.showreelProjectId) ??
+    videos.find((p) => p.featured) ??
+    videos[0] ??
     projects.find((p) => p.featured) ??
     projects[0] ??
     null
@@ -82,7 +86,7 @@ export function Landing({ initialProjects }: { initialProjects: Project[] }) {
           <SocialLinks socials={settings.socials} />
         </div>
       </footer>
-      <VideoModal project={active} onClose={close} />
+      <ProjectModal project={active} onClose={close} />
     </>
   );
 }

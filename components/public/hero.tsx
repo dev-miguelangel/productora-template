@@ -1,4 +1,4 @@
-import { Play } from "lucide-react";
+import { Images, Play } from "lucide-react";
 import { Thumb } from "@/components/thumb";
 import type { Project, SiteSettings } from "@/types";
 
@@ -60,10 +60,16 @@ export function Hero({ settings, showreel, onPlay }: HeroProps) {
               className="group flex items-center gap-3 text-left"
             >
               <span className="grid size-12 place-items-center rounded-full bg-accent text-on-accent transition-transform group-hover:scale-105 sm:size-14">
-                <Play className="size-5 translate-x-0.5 fill-current" aria-hidden />
+                {showreel.type === "photo" ? (
+                  <Images className="size-5" aria-hidden />
+                ) : (
+                  <Play className="size-5 translate-x-0.5 fill-current" aria-hidden />
+                )}
               </span>
               <span>
-                <span className="block font-semibold">Ver showreel</span>
+                <span className="block font-semibold">
+                  {showreel.type === "photo" ? "Ver fotos" : "Ver showreel"}
+                </span>
                 <span className="block text-sm text-white/65">
                   {showreel.title}
                   {showreel.client && showreel.client !== showreel.title ? `, ${showreel.client}` : ""}
