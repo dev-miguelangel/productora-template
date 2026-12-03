@@ -184,7 +184,7 @@ export async function migrateContent(
   const idMap = new Map<string, string>();
 
   if (options.projects) {
-    const existing = await provider.listProjects();
+    const existing = await provider.listProjects({ includeHidden: true });
     if (existing.length > 0) {
       result.skippedProjects = state.projects.length;
     } else {

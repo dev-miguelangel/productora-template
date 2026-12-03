@@ -19,6 +19,8 @@ export interface Project {
   images: string[];
   year: number;
   featured: boolean;
+  /** false = oculto: solo lo ve el admin (no aparece en el sitio ni por enlace). */
+  visible: boolean;
   order: number;
   /** epoch ms */
   createdAt: number;
@@ -38,6 +40,7 @@ export type ProjectInput = Pick<
   | "images"
   | "year"
   | "featured"
+  | "visible"
   | "order"
 >;
 

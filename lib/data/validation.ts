@@ -63,8 +63,8 @@ function int(value: unknown, field: string, min: number, max: number): number {
 
 /** Los campos editables de un proyecto existente. */
 export function toProjectInput(project: Project, overrides: Partial<ProjectInput> = {}): ProjectInput {
-  const { type, title, client, category, youtubeUrl, thumbnailUrl, images, year, featured, order } = project;
-  return { type, title, client, category, youtubeUrl, thumbnailUrl, images, year, featured, order, ...overrides };
+  const { type, title, client, category, youtubeUrl, thumbnailUrl, images, year, featured, visible, order } = project;
+  return { type, title, client, category, youtubeUrl, thumbnailUrl, images, year, featured, visible, order, ...overrides };
 }
 
 /** Separa una lista de URLs pegadas (una por línea, o separadas por espacios). */
@@ -90,6 +90,8 @@ export function normalizeProject(
     category: str(input.category, "Categoría", 1, LIMITS.category),
     year: int(input.year, "Año", LIMITS.minYear, LIMITS.maxYear),
     featured: Boolean(input.featured),
+    // Sin el campo (datos anteriores) el trabajo es visible.
+    visible: input.visible !== false,
     order: int(input.order, "Orden", 0, LIMITS.maxOrder),
   };
 

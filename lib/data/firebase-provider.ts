@@ -22,6 +22,7 @@ import {
   setDoc,
   Timestamp,
   updateDoc,
+  where,
   writeBatch,
   type DocumentData,
   type Firestore,
@@ -57,6 +58,7 @@ function toProject(id: string, d: DocumentData): Project {
     // Documentos anteriores a la fotografía no tienen `type` ni `images`.
     type: d.type === "photo" ? "photo" : "video",
     images: Array.isArray(d.images) ? d.images : [],
+    visible: d.visible !== false,
     title: d.title,
     client: d.client,
     category: d.category,
@@ -88,11 +90,17 @@ export class FirebaseProvider implements DataProvider {
 
   constructor(private readonly db: Firestore) {}
 
-  async listProjects(): Promise<Project[]> {
-    const snap = await getDocs(
-      query(collection(this.db, COLLECTIONS.projects), orderBy("order", "asc")),
-    );
-    return snap.docs.map((d) => toProject(d.id, d.data()));
+  async listProjects({ includeHidden = false } = {}): Promise<Project[]> {
+    const projects = collection(this.db, COLLECTIONS.projects);
+    if (includeHidden) {
+      // Solo un admin puede listar también los ocultos (lo exigen las reglas).
+      const snap = await getDocs(query(projects, orderBy("order", "asc")));
+      return snap.docs.map((d) => toProject(d.id, d.data()));
+    }
+    // El público solo puede pedir los visibles. Se ordena aquí para no
+    // necesitar un índice compuesto (visible + order) en Firestore.
+    const snap = await getDocs(query(projects, where("visible", "==", true)));
+    return snap.docs.map((d) => toProject(d.id, d.data())).toSorted((a, b) => a.order - b.order);
   }
 
   async getProject(id: string): Promise<Project | null> {

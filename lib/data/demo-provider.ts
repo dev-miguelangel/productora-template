@@ -65,6 +65,7 @@ export class DemoProvider implements DataProvider {
           ...p,
           type: p.type === "photo" ? "photo" : "video",
           images: Array.isArray(p.images) ? p.images : [],
+          visible: p.visible !== false,
         })),
         settings: { ...seed.settings, ...parsed.settings },
         messages: parsed.messages ?? seed.messages,
@@ -93,8 +94,10 @@ export class DemoProvider implements DataProvider {
     window.dispatchEvent(new Event(DEMO_CHANGE_EVENT));
   }
 
-  async listProjects(): Promise<Project[]> {
-    return this.read().projects.toSorted((a, b) => a.order - b.order);
+  async listProjects({ includeHidden = false } = {}): Promise<Project[]> {
+    return this.read()
+      .projects.filter((p) => includeHidden || p.visible)
+      .toSorted((a, b) => a.order - b.order);
   }
 
   async getProject(id: string): Promise<Project | null> {

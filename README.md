@@ -9,7 +9,8 @@ Firebase**, sin costo (plan Hobby de Vercel + plan Spark de Firebase).
   (`youtube-nocookie.com`), visor de galerías, sección Nosotros y formulario de
   contacto.
 - **Panel `/admin`:** trabajos de video (portada automática desde YouTube) o
-  de fotografía (galería de hasta 30 fotos),
+  de fotografía (galería de hasta 30 fotos), que se pueden ocultar sin
+  borrarlos,
   configuración del sitio (nombre, tema claro u oscuro, color de acento, redes),
   estadísticas, bandeja de mensajes y kit para publicar en Instagram (imagen en
   Canvas + texto con hashtags).
@@ -111,13 +112,13 @@ y reinicia `npm run dev`. También puedes recorrer el asistente `/setup` sin
 
 | Ruta | Contenido | Acceso |
 |---|---|---|
-| `projects/{id}` | Tipo (video o foto), título, cliente, categoría, video o fotos, portada, año, destacado, orden | Lectura pública, escritura admin |
+| `projects/{id}` | Tipo (video o foto), título, cliente, categoría, video o fotos, portada, año, destacado, visible, orden | El público lee solo los visibles; admin lee todo y escribe |
 | `projectStats/{projectId}` | Contador de reproducciones | El público solo suma +1; lectura admin |
 | `settings/site` | Identidad, tema, diseño de la landing, textos, contacto, redes, categorías | Lectura pública, escritura admin |
 | `settings/admins` | UIDs de administradores | Solo admins (el primero se registra una vez) |
 | `messages/{id}` | Mensajes del formulario de contacto | El público solo crea; admin lee, marca y borra |
 
-Las reglas validan tipo, tamaño y campos permitidos de cada documento. Hay 31
+Las reglas validan tipo, tamaño y campos permitidos de cada documento. Hay 35
 pruebas en `tests/rules/` que usan el mismo `FirebaseProvider` que la app.
 
 ## Seguridad: checklist antes de compartir el sitio

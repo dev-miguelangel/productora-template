@@ -42,6 +42,7 @@ const INTRUDER = "intruder-uid";
 const validProject: ProjectInput = {
   type: "video",
   images: [],
+  visible: true,
   title: "Proyecto",
   client: "Cliente",
   category: "Comercial",
@@ -202,6 +203,51 @@ describe("projects", () => {
     await assertFails(updateDoc(ref, { youtubeId: "corto", updatedAt: serverTimestamp() }));
     await assertFails(
       updateDoc(ref, { thumbnailUrl: "javascript:alert(1)", updatedAt: serverTimestamp() }),
+    );
+  });
+});
+
+describe("projects: ocultos", () => {
+  beforeEach(async () => {
+    await seedAdmin();
+    await seedProject("visible");
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(asDb(ctx.firestore()), "projects", "oculto"), {
+        ...validProject,
+        visible: false,
+        youtubeId: "aqz-KE-bpKQ",
+        createdAt: Timestamp.now(),
+        updatedAt: Timestamp.now(),
+      });
+    });
+  });
+
+  it("el público solo ve los visibles", async () => {
+    const list = await assertSucceeds(new FirebaseProvider(anonDb()).listProjects());
+    expect(list.map((p) => p.id)).toEqual(["visible"]);
+  });
+
+  it("un trabajo oculto no se lee por enlace directo ni con una consulta sin filtro", async () => {
+    await assertFails(getDoc(doc(anonDb(), "projects/oculto")));
+    await assertSucceeds(getDoc(doc(anonDb(), "projects/visible")));
+    await assertFails(getDocs(collection(anonDb(), "projects")));
+    await assertFails(getDocs(collection(intruderDb(), "projects")));
+  });
+
+  it("el admin ve todos y puede mostrar u ocultar", async () => {
+    const provider = new FirebaseProvider(adminDb());
+    const all = await assertSucceeds(provider.listProjects({ includeHidden: true }));
+    expect(all.map((p) => p.id).sort()).toEqual(["oculto", "visible"]);
+    const hidden = all.find((p) => p.id === "oculto")!;
+    await assertSucceeds(
+      provider.saveProject({ ...validProject, visible: true, thumbnailUrl: hidden.thumbnailUrl }, "oculto"),
+    );
+    expect(await new FirebaseProvider(anonDb()).listProjects()).toHaveLength(2);
+  });
+
+  it("visible debe ser booleano", async () => {
+    await assertFails(
+      updateDoc(doc(adminDb(), "projects/visible"), { visible: "no", updatedAt: serverTimestamp() }),
     );
   });
 });

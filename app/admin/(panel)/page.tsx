@@ -12,7 +12,7 @@ const TOP_VIEWS = 10;
 
 const loadDashboard = async (p: DataProvider) => {
   const [projects, messages, views] = await Promise.all([
-    p.listProjects(),
+    p.listProjects({ includeHidden: true }),
     p.listMessages(),
     p.getViews(),
   ]);
@@ -75,11 +75,13 @@ export default function DashboardPage() {
 
   const { projects, messages, views } = data;
   const unread = messages.filter((m) => !m.read).length;
-  const featured = projects.filter((p) => p.featured).length;
+  const published = projects.filter((p) => p.visible);
+  const hidden = projects.length - published.length;
+  const featured = published.filter((p) => p.featured).length;
   const totalViews = projects.reduce((sum, p) => sum + (views[p.id] ?? 0), 0);
 
   const counts = new Map<string, number>();
-  for (const p of projects) counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
+  for (const p of published) counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
   const categoryRows = [
     ...settings.categories.map((c) => ({ key: c, label: c, value: counts.get(c) ?? 0 })),
     ...[...counts.entries()]
@@ -103,8 +105,11 @@ export default function DashboardPage() {
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
         <StatTile
           label="Proyectos publicados"
-          value={projects.length}
-          detail={`${featured} ${featured === 1 ? "destacado" : "destacados"}`}
+          value={published.length}
+          detail={[
+            `${featured} ${featured === 1 ? "destacado" : "destacados"}`,
+            hidden > 0 && `${hidden} ${hidden === 1 ? "oculto" : "ocultos"}`,
+          ].filter(Boolean).join(", ")}
           href="/admin/projects"
         />
         <StatTile

@@ -44,6 +44,7 @@ function initialInput(project: Project | null, category: string, nextOrder: numb
     images: [],
     year: new Date().getFullYear(),
     featured: false,
+    visible: true,
     order: nextOrder,
   };
 }
@@ -201,11 +202,18 @@ export function ProjectForm({ project, nextOrder, onSaved, onCancel }: ProjectFo
               onChange={(e) => set("year", e.target.valueAsNumber)} />
           )}
         </Field>
-        <label className="flex items-center gap-2 self-end pb-2.5 text-sm">
-          <input type="checkbox" checked={form.featured} className="size-4 accent-[var(--accent)]"
-            onChange={(e) => set("featured", e.target.checked)} />
-          Destacar en la portada
-        </label>
+        <div className="flex flex-col justify-end gap-2 pb-1 text-sm">
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={form.visible} className="size-4 accent-[var(--accent)]"
+              onChange={(e) => set("visible", e.target.checked)} />
+            Visible en el sitio
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={form.featured} className="size-4 accent-[var(--accent)]"
+              onChange={(e) => set("featured", e.target.checked)} />
+            Destacar en la portada
+          </label>
+        </div>
       </div>
 
       {error && (

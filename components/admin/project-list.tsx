@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Images, Loader2, Pencil, Play, Plus, Send, Star, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Eye, EyeOff, Images, Loader2, Pencil, Play, Plus, Send, Star, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { refreshPublicContent } from "@/app/actions";
 import { Thumb } from "@/components/thumb";
@@ -16,7 +16,7 @@ import type { Project } from "@/types";
 import { InstagramKit } from "./instagram-kit";
 import { ProjectForm } from "./project-form";
 
-const loadProjects = (p: DataProvider) => p.listProjects();
+const loadProjects = (p: DataProvider) => p.listProjects({ includeHidden: true });
 
 type Editing = { project: Project | null } | null;
 
@@ -48,6 +48,14 @@ export function ProjectList() {
     const target = index + delta;
     [ids[index], ids[target]] = [ids[target], ids[index]];
     void run(projects[index].id, (p) => p.reorderProjects(ids));
+  }
+
+  function toggleVisible(project: Project) {
+    void run(
+      project.id,
+      (p) => p.saveProject(toProjectInput(project, { visible: !project.visible }), project.id).then(() => undefined),
+      project.visible ? "Proyecto oculto: ya no aparece en el sitio" : "Proyecto visible en el sitio",
+    );
   }
 
   function toggleFeatured(project: Project) {
@@ -103,11 +111,17 @@ export function ProjectList() {
               <Thumb
                 src={project.thumbnailUrl}
                 alt=""
-                className="aspect-video w-28 shrink-0 rounded bg-letterbox object-cover"
+                className={`aspect-video w-28 shrink-0 rounded bg-letterbox object-cover ${project.visible ? "" : "opacity-40 grayscale"}`}
               />
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-2 font-medium">
-                  <span className="truncate">{project.title}</span>
+                  <span className={`truncate ${project.visible ? "" : "text-muted"}`}>{project.title}</span>
+                  {!project.visible && (
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line px-2 py-0.5 text-xs text-muted">
+                      <EyeOff className="size-3" aria-hidden />
+                      Oculto
+                    </span>
+                  )}
                   {project.featured && (
                     <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-xs text-accent-ink">
                       Destacado
@@ -144,6 +158,10 @@ export function ProjectList() {
                   <IconButton label={project.featured ? `Quitar destacado de ${project.title}` : `Destacar ${project.title}`}
                     pressed={project.featured} disabled={busy !== null} onClick={() => toggleFeatured(project)}>
                     <Star className={project.featured ? "fill-accent text-accent" : ""} />
+                  </IconButton>
+                  <IconButton label={project.visible ? `Ocultar ${project.title}` : `Mostrar ${project.title}`}
+                    pressed={!project.visible} disabled={busy !== null} onClick={() => toggleVisible(project)}>
+                    {project.visible ? <Eye /> : <EyeOff />}
                   </IconButton>
                   <IconButton label={`Subir ${project.title}`} disabled={index === 0 || busy !== null}
                     onClick={() => move(index, -1)}>

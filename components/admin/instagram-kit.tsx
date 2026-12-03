@@ -176,6 +176,11 @@ export function InstagramKit({ project }: { project: Project }) {
             Abrir Instagram
           </a>
         </div>
+        {!project.visible && (
+          <p role="status" className="rounded-md border border-accent/40 bg-accent/10 p-3 text-sm">
+            Este trabajo está oculto: el enlace del texto no funcionará hasta que lo hagas visible.
+          </p>
+        )}
         <p className="text-xs text-muted">
           {canShareFiles
             ? "En el celular, Compartir abre el menú del sistema: elige Instagram y luego Historia, Reel o Feed. El texto queda copiado para pegarlo."

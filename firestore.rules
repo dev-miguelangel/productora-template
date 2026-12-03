@@ -13,12 +13,14 @@ rules_version = '2';
 //   - youtubeId: string (req) video: 11 chars [A-Za-z0-9_-] · foto: ""
 //   - thumbnailUrl: string (req, http(s) URL, 1..500)
 //   - images: list<string> (opt) video: vacía · foto: 1..30 URLs
+//   - visible: bool (opt; sin el campo = visible). false = oculto: solo admin lo lee
 //   - year: int (req, 1900..2100)
 //   - featured: bool (req)
 //   - order: int (req, 0..100000)
 //   - createdAt: timestamp (req, = request.time on create, immutable)
 //   - updatedAt: timestamp (req, = request.time on every write)
-//   Público: lectura. Admin: escritura.
+//   Público: lee solo los visibles (las consultas deben filtrar visible == true).
+//   Admin: lee todo y escribe.
 //
 // Collection: projectStats        Document ID: = id del proyecto
 //   - views: int (req, >= 1) — contador de reproducciones.
@@ -145,7 +147,8 @@ service cloud.firestore {
                                        'createdAt', 'updatedAt'])
         && incoming().keys().hasOnly(['type', 'images', 'title', 'client', 'category',
                                       'youtubeUrl', 'youtubeId', 'thumbnailUrl', 'year',
-                                      'featured', 'order', 'createdAt', 'updatedAt'])
+                                      'featured', 'visible', 'order', 'createdAt', 'updatedAt'])
+        && d.get('visible', true) is bool
         && projectType(d) in ['video', 'photo']
         && (projectType(d) == 'video' ? isValidVideoMedia(d) : isValidPhotoMedia(d))
         && isStr(d.title, 1, 120)
@@ -215,7 +218,10 @@ service cloud.firestore {
     // projects
     // =============================================================
     match /projects/{projectId} {
-      allow read: if true;
+      // Un trabajo oculto no se puede leer ni por enlace directo ni por consulta.
+      // Las consultas públicas deben filtrar `visible == true` (lib/data/firebase-provider.ts).
+      allow get: if isAdmin() || resource.data.get('visible', true) == true;
+      allow list: if isAdmin() || resource.data.visible == true;
       allow create: if isAdmin()
         && isValidProject(incoming())
         && incoming().createdAt == request.time;

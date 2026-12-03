@@ -13,6 +13,7 @@ const base: ProjectInput = {
   images: [],
   year: 2026,
   featured: false,
+  visible: true,
   order: 0,
 };
 
@@ -60,6 +61,15 @@ describe("normalizeProject", () => {
     const { type, ...legacy } = base;
     void type;
     expect(normalizeProject(legacy as ProjectInput).type).toBe("video");
+  });
+});
+
+describe("visible", () => {
+  it("se conserva oculto y los datos sin el campo son visibles", () => {
+    expect(normalizeProject({ ...base, visible: false }).visible).toBe(false);
+    const { visible, ...legacy } = base;
+    void visible;
+    expect(normalizeProject(legacy as ProjectInput).visible).toBe(true);
   });
 });
 

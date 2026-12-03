@@ -16,6 +16,7 @@ function demoProject(
   return {
     id: `demo-${index + 1}`,
     type: "video",
+    visible: true,
     images: [],
     youtubeId,
     youtubeUrl: youTubeWatchUrl(youtubeId),
@@ -45,6 +46,7 @@ function demoPhotoProject(
   return {
     id: `demo-foto-${index + 1}`,
     type: "photo",
+    visible: true,
     images,
     youtubeId: "",
     youtubeUrl: "",

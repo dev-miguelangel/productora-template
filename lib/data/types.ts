@@ -18,7 +18,11 @@ export interface DataProvider {
   readonly mode: AppMode;
 
   // Proyectos
-  listProjects(): Promise<Project[]>;
+  /**
+   * Trabajos en orden. Por defecto solo los visibles (lo que ve el público);
+   * el panel pide también los ocultos con `includeHidden`.
+   */
+  listProjects(options?: { includeHidden?: boolean }): Promise<Project[]>;
   getProject(id: string): Promise<Project | null>;
   /** Crea (sin id) o actualiza (con id). Devuelve el id. */
   saveProject(input: ProjectInput, id?: string): Promise<string>;
