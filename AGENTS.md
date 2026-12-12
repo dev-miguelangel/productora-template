@@ -37,6 +37,8 @@ Además, si tocaste `firestore.rules`, `FirebaseProvider` o el modelo de datos: 
 
 `verify` corre también en el hook `pre-commit` (`.githooks/`), en CI (`.github/workflows/verify.yml`) y, en Claude Code, al terminar cada turno con cambios (`.claude/settings.json`). No desactives reglas, tests ni hooks para que pase: corrige la causa.
 
+Única excepción, solo en el hook de Claude Code: durante la fase roja (skill `spec-tests`) se puede terminar el turno con tests fallando si **todos** los que fallan citan `[FEAT-NNN/AC-n]` de specs en `approved`. Lint, tipos, `check:specs` y cualquier otro test deben pasar igual, y el pre-commit no tiene excepción: no se hace commit en rojo.
+
 ## 3. Reglas Estrictas de Desarrollo (Guardrails)
 1. **Planificación antes de ejecución:** Para cualquier cambio que afecte a más de 2 archivos o modifique lógica de negocio, **NO escribas código inmediatamente**. Primero presenta un plan detallando archivos a crear/modificar, cambios en contratos de datos (`types/`, `DataProvider`, documentos de Firestore) y casos borde. Espera aprobación explícita.
 2. **Spec-Driven Development:** Toda nueva funcionalidad o cambio de comportamiento sigue el flujo de la sección 4, a partir de una spec en `docs/specs/FEAT-NNN-descripcion.md`. Sin una spec en `approved` no se escribe código. `iadocs/` contiene notas internas de planificación y está en `.gitignore`: no la uses para specs. Las correcciones de bugs pequeños y los cambios de documentación no necesitan spec, pero sí un test que reproduzca el bug.
@@ -53,12 +55,12 @@ El detalle está en `docs/specs/README.md`. Cada fase tiene una skill en `.agent
 
 | Fase | Skill | Criterio de salida (verificable) |
 |---|---|---|
-| 1. Especificar | `spec-new` | Spec en `draft`, criterios `- **AC-n**: Dado…, cuando…, entonces…` y `check:specs` en verde |
+| 1. Refinar y especificar | `spec-new` | Spec en `draft` con criterios `- **AC-n**: Dado…, cuando…, entonces…`, flujo de lógica y archivos a impactar; `check:specs` en verde |
 | 2. Aprobar | — (una persona) | La persona cambia `status: approved`. **Nunca la apruebes tú** |
-| 3. Tests en rojo | `spec-tests` | Un test por criterio, con `[FEAT-NNN/AC-n]` en el nombre, que falla por la razón esperada |
-| 4. Verde y refactor | `spec-implement` (+ `firestore-change` si toca datos) | Tests en verde sin modificarlos para que pasen |
+| 3. Tests en rojo | `spec-tests` | Rama `feat/FEAT-NNN-…`, contratos declarados y un test por criterio, con `[FEAT-NNN/AC-n]` en el nombre, que falla por la razón esperada |
+| 4. Verde y refactor | `spec-implement` (+ `firestore-change` si toca datos, + `api-route` si toca `app/api/`) | Tests en verde sin modificarlos para que pasen; interfaz con estados de carga, error y vacío |
 | 5. Revisar | subagente `spec-reviewer` (`.claude/agents/`) | Sin hallazgos pendientes |
-| 6. Cerrar | `spec-implement` | `status: implemented` y `npm run verify` en verde (falla si un criterio no manual quedó sin test) |
+| 6. Cerrar y entregar | `spec-implement` | `status: implemented`, `npm run verify` en verde (falla si un criterio no manual quedó sin test) y resumen con desviaciones e instrucciones de prueba manual |
 
 Reglas del flujo:
 - La spec es el contrato. Si durante la implementación algo de la spec resulta incorrecto, detente, propón el cambio a la spec y espera aprobación.

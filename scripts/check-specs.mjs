@@ -204,7 +204,8 @@ export function checkSpecs(root, config = DEFAULT_CONFIG) {
   checkTraceability(specs, collectTestTags(root, config), errors, warnings);
   checkKebabCase(root, config, errors);
   checkSkills(root, config, errors);
-  return { errors, warnings, specs: specs.size };
+  const statuses = Object.fromEntries([...specs].map(([id, spec]) => [id, spec.status]));
+  return { errors, warnings, specs: specs.size, statuses };
 }
 
 if (process.argv[1] && basename(process.argv[1]) === "check-specs.mjs") {

@@ -29,7 +29,12 @@ modificados en `docs/specs/` o de las citas `[FEAT-NNN/AC-n]` en el diff.
 5. **Datos:** si cambian tipos o reglas, ¿se siguió la skill `firestore-change`?
    (`LIMITS` igual a `firestore.rules`, `sync:rules` ejecutado, tests de reglas,
    compatibilidad con documentos antiguos, `DESARROLLO.md`).
-6. **Alcance:** cambios que la spec no pide, o que están en "Fuera de alcance".
+6. **Alcance:** cambios que la spec no pide, que están en "Fuera de alcance" o
+   que tocan archivos que no figuran en "Archivos a impactar".
+   - Si hay "Contratos de API": cada código de respuesta del contrato tiene un
+     caso que lo produce, y la validación vive en `lib/` con tests (skill
+     `api-route`).
+   - Si hay interfaz: estados de carga, error (`friendlyError`) y vacío.
 7. **Guardrails de AGENTS.md:** `any`, `catch` vacíos, validación ausente,
    errores sin `ValidationError`/`friendlyError`, nombres que no son kebab-case.
 8. Corre `npm test` y `npm run check:specs` y reporta el resultado.

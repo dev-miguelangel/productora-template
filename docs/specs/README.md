@@ -17,13 +17,16 @@ Solo una persona pasa una spec de `draft` a `approved`.
 
 ## Flujo
 
-1. **Especificar** (skill `spec-new`): crear la spec en `draft` y aclarar el alcance.
+1. **Refinar y especificar** (skill `spec-new`): analizar el código, hacer de 3 a
+   5 preguntas si falta información y crear la spec en `draft`.
 2. **Aprobar**: una persona revisa la spec y cambia `status: approved`.
 3. **Tests en rojo** (skill `spec-tests`): un test por criterio, que falla.
 4. **Implementar** (skill `spec-implement`): el código mínimo para que los tests
-   pasen, luego refactor. Si toca datos, seguir también la skill `firestore-change`.
+   pasen, de los datos hacia la interfaz, y luego refactor. Si toca datos, seguir
+   también la skill `firestore-change`; si toca `app/api/`, la skill `api-route`.
 5. **Revisar**: el subagente `spec-reviewer` compara el cambio con la spec.
-6. **Cerrar**: `status: implemented` y `npm run verify` en verde.
+6. **Cerrar y entregar**: `status: implemented`, `npm run verify` en verde y un
+   resumen con desviaciones e instrucciones para probarlo a mano.
 
 ## Criterios de aceptación y trazabilidad
 

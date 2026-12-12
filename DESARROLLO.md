@@ -119,8 +119,10 @@ un test que lo cite como `[FEAT-NNN/AC-n]`.
 
 Las skills de cada fase viven en `.agents/skills/` (Codex y otros agentes las
 leen ahí; Claude Code, por el enlace `.claude/skills`). En Claude Code también
-hay un subagente revisor (`.claude/agents/spec-reviewer.md`) y un hook que corre
-`npm run verify` al terminar cada turno con cambios.
+hay un subagente revisor (`.claude/agents/spec-reviewer.md`) y un hook
+(`scripts/agent-stop-verify.mjs`) que verifica al terminar cada turno con
+cambios. Ese hook permite tests en rojo solo si todos citan specs `approved`
+(la fase roja de TDD); el pre-commit no tiene esa excepción.
 
 ## Modelo de datos
 

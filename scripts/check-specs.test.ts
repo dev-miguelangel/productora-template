@@ -67,6 +67,7 @@ describe("checkSpecs", () => {
     expect(result.errors).toEqual([]);
     expect(result.warnings).toEqual([]);
     expect(result.specs).toBe(1);
+    expect(result.statuses).toEqual({ "FEAT-001": "implemented" });
   });
 
   it("falla si una spec implementada tiene un criterio sin test, y solo avisa si está aprobada", () => {
