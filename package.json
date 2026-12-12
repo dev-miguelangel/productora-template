@@ -10,7 +10,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run lib scripts",
     "check:specs": "node scripts/check-specs.mjs",
     "verify": "npm run lint && npm run typecheck && npm test && npm run check:specs",
