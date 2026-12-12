@@ -222,19 +222,19 @@ describe("projects: ocultos", () => {
     });
   });
 
-  it("el público solo ve los visibles", async () => {
+  it("[FEAT-001/AC-2] el público solo ve los visibles", async () => {
     const list = await assertSucceeds(new FirebaseProvider(anonDb()).listProjects());
     expect(list.map((p) => p.id)).toEqual(["visible"]);
   });
 
-  it("un trabajo oculto no se lee por enlace directo ni con una consulta sin filtro", async () => {
+  it("[FEAT-001/AC-3] un trabajo oculto no se lee por enlace directo ni con una consulta sin filtro", async () => {
     await assertFails(getDoc(doc(anonDb(), "projects/oculto")));
     await assertSucceeds(getDoc(doc(anonDb(), "projects/visible")));
     await assertFails(getDocs(collection(anonDb(), "projects")));
     await assertFails(getDocs(collection(intruderDb(), "projects")));
   });
 
-  it("el admin ve todos y puede mostrar u ocultar", async () => {
+  it("[FEAT-001/AC-4] el admin ve todos y puede mostrar u ocultar", async () => {
     const provider = new FirebaseProvider(adminDb());
     const all = await assertSucceeds(provider.listProjects({ includeHidden: true }));
     expect(all.map((p) => p.id).sort()).toEqual(["oculto", "visible"]);
@@ -245,7 +245,7 @@ describe("projects: ocultos", () => {
     expect(await new FirebaseProvider(anonDb()).listProjects()).toHaveLength(2);
   });
 
-  it("visible debe ser booleano", async () => {
+  it("[FEAT-001/AC-5] visible debe ser booleano", async () => {
     await assertFails(
       updateDoc(doc(adminDb(), "projects/visible"), { visible: "no", updatedAt: serverTimestamp() }),
     );

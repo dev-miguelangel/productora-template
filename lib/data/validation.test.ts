@@ -65,7 +65,7 @@ describe("normalizeProject", () => {
 });
 
 describe("visible", () => {
-  it("se conserva oculto y los datos sin el campo son visibles", () => {
+  it("[FEAT-001/AC-1] se conserva oculto y los datos sin el campo son visibles", () => {
     expect(normalizeProject({ ...base, visible: false }).visible).toBe(false);
     const { visible, ...legacy } = base;
     void visible;

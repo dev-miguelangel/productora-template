@@ -1,0 +1,5 @@
+#!/bin/sh
+# Verificación determinista antes de cada commit (lint, tipos, tests y specs).
+# Para saltarla en un caso excepcional: git commit --no-verify (el CI la corre igual).
+echo "pre-commit: npm run verify"
+npm run --silent verify

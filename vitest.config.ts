@@ -7,7 +7,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["lib/**/*.test.ts", "tests/**/*.test.ts"],
+    include: ["lib/**/*.test.ts", "scripts/**/*.test.ts", "tests/**/*.test.ts"],
     // Las pruebas de reglas comparten un emulador: sin paralelismo entre archivos.
     fileParallelism: false,
     testTimeout: 20_000,

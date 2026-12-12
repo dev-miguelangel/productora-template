@@ -97,10 +97,30 @@ y reinicia `npm run dev`. También puedes recorrer el asistente `/setup` sin
 |---|---|
 | `npm run dev` / `build` / `start` | Next.js (sincronizan antes las reglas del asistente) |
 | `npm test` | Pruebas unitarias (Vitest) |
+| `npm run check:specs` | Trazabilidad de las specs con los tests, nombres en kebab-case y skills |
+| `npm run verify` | Lint, tipos, pruebas unitarias y `check:specs`: lo que debe pasar antes de cada commit |
 | `npm run test:rules` | Pruebas de `firestore.rules` contra el emulador |
 | `npm run emulators` | Emuladores de Firestore y Auth |
 | `npm run typecheck` / `lint` | TypeScript y ESLint |
 | `npm run sync:rules` | Copia `firestore.rules` al asistente (`lib/setup/firestore-rules.ts`) |
+
+## Flujo de desarrollo (SDD + TDD)
+
+Cada funcionalidad nueva parte de una especificación en `docs/specs/` y se
+desarrolla con tests primero. El flujo completo, los estados de una spec y el
+formato de los criterios de aceptación están en
+[docs/specs/README.md](docs/specs/README.md); las reglas para agentes de IA, en
+[AGENTS.md](AGENTS.md).
+
+La verificación es determinista: `npm run verify` corre en un hook de git
+(`.githooks/pre-commit`, se activa solo con `npm install`) y en GitHub Actions.
+`scripts/check-specs.mjs` falla si una spec `implemented` tiene un criterio sin
+un test que lo cite como `[FEAT-NNN/AC-n]`.
+
+Las skills de cada fase viven en `.agents/skills/` (Codex y otros agentes las
+leen ahí; Claude Code, por el enlace `.claude/skills`). En Claude Code también
+hay un subagente revisor (`.claude/agents/spec-reviewer.md`) y un hook que corre
+`npm run verify` al terminar cada turno con cambios.
 
 ## Modelo de datos
 
@@ -164,4 +184,7 @@ lib/instagram/       pieza gráfica en Canvas y texto para publicar
 lib/setup/           lectura de firebaseConfig y comprobaciones del asistente
 firestore.rules      reglas de seguridad (fuente única)
 tests/rules/         pruebas de las reglas
+docs/specs/          especificaciones de funcionalidades (FEAT-NNN)
+scripts/             sincronización de reglas, verificador de specs y hooks
+.agents/skills/      skills del flujo SDD para agentes de IA
 ```

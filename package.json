@@ -11,9 +11,12 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run lib",
+    "test": "vitest run lib scripts",
+    "check:specs": "node scripts/check-specs.mjs",
+    "verify": "npm run lint && npm run typecheck && npm test && npm run check:specs",
     "test:rules": "npx -y firebase-tools@latest emulators:exec --only firestore --project demo-productora \"vitest run tests/rules\"",
-    "emulators": "npx -y firebase-tools@latest emulators:start --only firestore,auth --project demo-productora"
+    "emulators": "npx -y firebase-tools@latest emulators:start --only firestore,auth --project demo-productora",
+    "prepare": "node scripts/install-hooks.mjs"
   },
   "dependencies": {
     "firebase": "^13.4.0",

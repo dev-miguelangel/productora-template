@@ -23,19 +23,23 @@ no técnicos; la documentación técnica está en `DESARROLLO.md`.
   - `DemoProvider` (modo **prototipo**, sin variables `NEXT_PUBLIC_FIREBASE_*`): seed en `lib/demo/seed.ts` + `localStorage`.
   - `FirebaseProvider` (modo **producción**): Firestore.
   Toda funcionalidad nueva debe funcionar en **ambos modos**.
-- **Estructura:** `app/` rutas · `components/{public,admin,setup,ui}` · `lib/data` (interfaz, providers, validación) · `lib/instagram` · `lib/setup` · `lib/server` · `types/` (tipos de dominio) · `firestore.rules` · `tests/rules`.
-- **Testing:** Vitest. Unitarios junto al código en `lib/**/*.test.ts`; reglas de Firestore en `tests/rules/` contra el emulador (requiere Java).
+- **Estructura:** `app/` rutas · `components/{public,admin,setup,ui}` · `lib/data` (interfaz, providers, validación) · `lib/instagram` · `lib/setup` · `lib/server` · `types/` (tipos de dominio) · `firestore.rules` · `tests/rules` · `docs/specs/` (specs) · `scripts/` (verificador y hooks) · `.agents/skills/` (skills del flujo).
+- **Testing:** Vitest. Unitarios junto al código en `lib/**/*.test.ts` y `scripts/**/*.test.ts`; reglas de Firestore en `tests/rules/` contra el emulador (requiere Java).
 
 ## 2. Comandos de Verificación (Obligatorios)
-Antes de dar por finalizada cualquier tarea, debes ejecutar y asegurar que pasen:
-- Lint: `npm run lint`
+Una tarea solo está terminada cuando pasa **`npm run verify`**, que corre en orden:
+- Lint: `npm run lint` (incluye los guardrails: `any`, `catch` vacíos y `console.log` son errores)
 - Chequeo de tipos: `npm run typecheck`
-- Tests unitarios: `npm test`
-- Si tocaste `firestore.rules`, `FirebaseProvider` o el modelo de datos: `npm run test:rules`
+- Tests unitarios: `npm test` (`lib/` y `scripts/`)
+- Trazabilidad SDD: `npm run check:specs` (specs, citas de los tests, kebab-case y skills)
+
+Además, si tocaste `firestore.rules`, `FirebaseProvider` o el modelo de datos: `npm run test:rules` (emulador, requiere Java).
+
+`verify` corre también en el hook `pre-commit` (`.githooks/`), en CI (`.github/workflows/verify.yml`) y, en Claude Code, al terminar cada turno con cambios (`.claude/settings.json`). No desactives reglas, tests ni hooks para que pase: corrige la causa.
 
 ## 3. Reglas Estrictas de Desarrollo (Guardrails)
 1. **Planificación antes de ejecución:** Para cualquier cambio que afecte a más de 2 archivos o modifique lógica de negocio, **NO escribas código inmediatamente**. Primero presenta un plan detallando archivos a crear/modificar, cambios en contratos de datos (`types/`, `DataProvider`, documentos de Firestore) y casos borde. Espera aprobación explícita.
-2. **Spec-Driven Development:** Toda nueva funcionalidad debe basarse en un archivo de especificación en `docs/specs/FEAT-XXX.md` (la carpeta se crea con la primera spec). Si no existe, solicita o genera primero la especificación. `iadocs/` contiene notas internas de planificación y está en `.gitignore`: no la uses para specs.
+2. **Spec-Driven Development:** Toda nueva funcionalidad o cambio de comportamiento sigue el flujo de la sección 4, a partir de una spec en `docs/specs/FEAT-NNN-descripcion.md`. Sin una spec en `approved` no se escribe código. `iadocs/` contiene notas internas de planificación y está en `.gitignore`: no la uses para specs. Las correcciones de bugs pequeños y los cambios de documentación no necesitan spec, pero sí un test que reproduzca el bug.
 3. **Tipado estricto:** Prohibido el uso de `any`; usa `unknown` y estrecha el tipo. Los tipos de dominio viven en `types/index.ts`.
 4. **Validación de entradas:** El proyecto no usa Zod. Toda escritura pasa por las funciones `normalize*` de `lib/data/validation.ts` (`normalizeProject`, `normalizeSettings`, `normalizeMessage`), compartidas por ambos providers; agrega ahí la validación de cualquier dato nuevo. Valida también los bodies de las rutas de `app/api/` y los parámetros de URL antes de usarlos. Sus límites (`LIMITS`) deben coincidir con `firestore.rules`: si cambias uno, cambia el otro.
 5. **Reglas de Firestore:** `firestore.rules` es la fuente única. No edites a mano `lib/setup/firestore-rules.ts`: se genera con `npm run sync:rules` (corre solo en `predev`/`prebuild`). Cada cambio de reglas lleva pruebas en `tests/rules/` y debe anotarse en las notas de versión (las copias del template deben republicarlas).
@@ -43,8 +47,26 @@ Antes de dar por finalizada cualquier tarea, debes ejecutar y asegurar que pasen
 7. **Tests obligatorios:** Toda nueva lógica de negocio o endpoint requiere pruebas unitarias cubriendo el camino feliz y al menos dos casos de error.
 8. **Plan gratuito y seguridad:** No agregues dependencias de servicios de pago (p. ej. Firebase Storage exige Blaze; los archivos se enlazan, no se suben). La configuración de Firebase del cliente no es secreta, pero nunca persistas tokens (como el de Vercel en `/setup`).
 
-## 4. Convenciones de Código
-- Nombres de archivos en `kebab-case` (ej. `firebase-provider.ts`, `portfolio-grid.tsx`).
+## 4. Flujo SDD + TDD
+
+El detalle está en `docs/specs/README.md`. Cada fase tiene una skill en `.agents/skills/` (Claude Code la ve en `.claude/skills/`, que es un enlace a esa carpeta). Sigue la skill de la fase en la que estás.
+
+| Fase | Skill | Criterio de salida (verificable) |
+|---|---|---|
+| 1. Especificar | `spec-new` | Spec en `draft`, criterios `- **AC-n**: Dado…, cuando…, entonces…` y `check:specs` en verde |
+| 2. Aprobar | — (una persona) | La persona cambia `status: approved`. **Nunca la apruebes tú** |
+| 3. Tests en rojo | `spec-tests` | Un test por criterio, con `[FEAT-NNN/AC-n]` en el nombre, que falla por la razón esperada |
+| 4. Verde y refactor | `spec-implement` (+ `firestore-change` si toca datos) | Tests en verde sin modificarlos para que pasen |
+| 5. Revisar | subagente `spec-reviewer` (`.claude/agents/`) | Sin hallazgos pendientes |
+| 6. Cerrar | `spec-implement` | `status: implemented` y `npm run verify` en verde (falla si un criterio no manual quedó sin test) |
+
+Reglas del flujo:
+- La spec es el contrato. Si durante la implementación algo de la spec resulta incorrecto, detente, propón el cambio a la spec y espera aprobación.
+- Los criterios `(manual)` son la excepción: solo para lo que no se puede probar con un test, y se informan comprobados al cerrar.
+- No cites en un test un criterio que ese test no prueba de verdad.
+
+## 5. Convenciones de Código
+- Nombres de archivos en `kebab-case` (ej. `firebase-provider.ts`, `portfolio-grid.tsx`); `check:specs` lo comprueba en `app/`, `components/`, `lib/`, `types/`, `scripts/` y `tests/`.
 - Imports absolutos con el alias `@/`.
 - Textos de la interfaz, comentarios y documentación en español; el README se escribe para personas sin conocimientos técnicos.
 - Commits siguiendo *Conventional Commits* (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`), con el asunto en español.
