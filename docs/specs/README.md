@@ -17,6 +17,9 @@ Solo una persona pasa una spec de `draft` a `approved`.
 
 ## Flujo
 
+0. **Explorar la idea** (skill `idea-explore`, opcional): iterarla contra el marco
+   del proyecto antes de especificar. Termina en un brief privado en
+   `iadocs/ideas/` con las funcionalidades candidatas.
 1. **Refinar y especificar** (skill `spec-new`): analizar el código, hacer de 3 a
    5 preguntas si falta información y crear la spec en `draft`.
 2. **Aprobar**: una persona revisa la spec y cambia `status: approved`.

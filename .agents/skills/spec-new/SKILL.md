@@ -10,7 +10,9 @@ No escribas código ni tests en esta fase. El resultado es solo una spec en
 
 ## Paso 1: ¿ya existe?
 
-Revisa `docs/specs/` por una spec que cubra el pedido. Si existe y está
+Si la funcionalidad viene de un brief de `iadocs/ideas/` (skill
+`idea-explore`), léelo: sus decisiones y riesgos aceptados ya están resueltos y
+no se vuelven a discutir. Revisa `docs/specs/` por una spec que cubra el pedido. Si existe y está
 `approved`, no crees otra: pasa a la skill `spec-tests`. Si está en `draft`,
 complétala en vez de duplicarla.
 

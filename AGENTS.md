@@ -55,6 +55,7 @@ El detalle está en `docs/specs/README.md`. Cada fase tiene una skill en `.agent
 
 | Fase | Skill | Criterio de salida (verificable) |
 |---|---|---|
+| 0. Explorar idea (opcional) | `idea-explore` | La persona decide seguir, pausar o descartar; brief en `iadocs/ideas/IDEA-NNN-….md` (privado, no se versiona) |
 | 1. Refinar y especificar | `spec-new` | Spec en `draft` con criterios `- **AC-n**: Dado…, cuando…, entonces…`, flujo de lógica y archivos a impactar; `check:specs` en verde |
 | 2. Aprobar | — (una persona) | La persona cambia `status: approved`. **Nunca la apruebes tú** |
 | 3. Tests en rojo | `spec-tests` | Rama `feat/FEAT-NNN-…`, contratos declarados y un test por criterio, con `[FEAT-NNN/AC-n]` en el nombre, que falla por la razón esperada |
